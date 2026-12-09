@@ -92,3 +92,7 @@ Make `programs/<slug>/` with a `manifest.json`:
 ```
 
 and a `README.md` whose first paragraph becomes the description on the install page. Bundles are limited to 512 KiB zipped, 2 MiB unzipped and 64 files; `build.py` checks this.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Rawdio.
