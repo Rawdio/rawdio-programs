@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rawdio Programs</title>
+<meta name="description" content="Programs you can add to your Rawdio community: a shared jukebox, games and more.">
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #172033;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --faint: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --good: #22c55e;
+    --warn: #f59e0b;
+    --line: rgba(148, 163, 184, 0.25);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --line: rgba(15, 23, 42, 0.12);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 56px 0 28px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .brand img { width: 44px; height: 44px; border-radius: 10px; }
+  .brand span { font-weight: 700; letter-spacing: 0.2px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 12px; }
+  .lede { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0; }
+
+  .steps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin: 30px 0 8px; padding: 0; list-style: none; counter-reset: step;
+  }
+  .steps li {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 16px 16px 52px; position: relative; color: var(--muted); font-size: 15px;
+  }
+  .steps li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 16px; top: 15px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 13px;
+    display: grid; place-items: center;
+  }
+  .steps b { color: var(--text); font-weight: 600; }
+
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--faint); margin: 40px 0 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  }
+  .card-head { display: flex; gap: 14px; align-items: flex-start; }
+  .icon {
+    flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
+    color: #fff;
+  }
+  .icon svg { width: 28px; height: 28px; }
+  .card h3 { margin: 0; font-size: 20px; }
+  .meta { color: var(--faint); font-size: 13px; margin-top: 2px; }
+  .desc { color: var(--muted); margin: 0; }
+
+  .caps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .caps li { display: flex; gap: 8px; align-items: baseline; color: var(--muted); }
+  .caps li::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transform: translateY(-1px); }
+  .caps li.room::before, .caps li.net::before { background: var(--warn); }
+
+  .install { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .url {
+    flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  button {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px;
+    padding: 9px 16px; background: var(--accent); color: #fff; white-space: nowrap;
+  }
+  button:hover { background: var(--accent-hover); }
+  button.done { background: var(--good); }
+  .sha { margin-top: 10px; font-size: 12px; color: var(--faint); word-break: break-all; }
+  .sha b { color: var(--muted); font-weight: 500; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+  details { font-size: 14px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--faint); }
+  details ul { margin: 8px 0 0; padding-left: 18px; }
+
+  .note {
+    margin: 40px 0 0; padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: var(--panel); color: var(--muted); font-size: 15px;
+  }
+  .note h3 { margin: 0 0 6px; color: var(--text); font-size: 16px; }
+  .note p { margin: 6px 0 0; }
+  footer { color: var(--faint); font-size: 14px; padding: 36px 0 48px; }
+  .error { color: var(--warn); }
+
+  @media (max-width: 760px) {
+    .steps { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    header { padding-top: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="logo.png" alt=""><span>Rawdio</span></div>
+    <h1>Programs for your community</h1>
+    <p class="lede">Shared music, games and tools that run right inside Rawdio, for everyone in your community. Copy a link, paste it into your server's settings, done.</p>
+    <ol class="steps">
+      <li>Open <b>Server Settings → Programs</b> in Rawdio (owners and roles allowed to manage programs).</li>
+      <li>Paste the program's <b>link</b> below and press <b>Fetch</b>. Rawdio checks the file and shows what it asks for.</li>
+      <li>Press <b>Install Program</b>. Members find it under <b>Programs</b> in the channel list.</li>
+    </ol>
+  </header>
+
+  <main>
+    <h2>Programs</h2>
+    <div class="grid" id="programs"><p class="desc">Loading…</p></div>
+
+    <div class="note">
+      <h3>Safe to install</h3>
+      <p>Programs run in a locked-down sandbox: no files, no system access, capped memory and CPU. Each member sees a consent card listing what a program can do before it runs. A program can only reach a website after the member says yes, since that site sees their IP address.</p>
+      <p>Every link points at one exact version. When you install it, Rawdio pins its SHA-256, so the code your members run can never change behind your back. To update, install the newer link.</p>
+    </div>
+  </main>
+
+  <footer>
+    Source and docs: <a id="repo" href="https://github.com/Rawdio/rawdio-programs">github.com/Rawdio/rawdio-programs</a>
+  </footer>
+</div>
+
+<template id="card">
+  <article class="card">
+    <div class="card-head">
+      <div class="icon"></div>
+      <div>
+        <h3></h3>
+        <div class="meta"></div>
+      </div>
+    </div>
+    <p class="desc"></p>
+    <ul class="caps"></ul>
+    <div class="install">
+      <div class="label">Install link</div>
+      <div class="row">
+        <div class="url mono"></div>
+        <button type="button">Copy link</button>
+      </div>
+      <div class="sha"></div>
+    </div>
+    <div class="links"></div>
+  </article>
+</template>
+
+<script>
+(function () {
+  "use strict";
+  var REPO = "https://github.com/Rawdio/rawdio-programs";
+
+  var CAP_TEXT = {
+    media: "Streams music and other audio",
+    http: "Looks things up on the web",
+    audio: "Plays its own sounds",
+    storage: "Remembers your settings for this community",
+    room: "Sees member names and who is speaking"
+  };
+
+  var ICONS = {
+    jukebox: { bg: "linear-gradient(135deg,#8b5cf6,#3b82f6)",
+      svg: '<path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />' },
+    pong: { bg: "linear-gradient(135deg,#10b981,#0ea5e9)",
+      svg: '<line x1="4" y1="6" x2="4" y2="14" /><line x1="20" y1="10" x2="20" y2="18" /><circle cx="12" cy="11" r="2" />' },
+    _: { bg: "linear-gradient(135deg,#64748b,#334155)",
+      svg: '<rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 9h6v6H9z" />' }
+  };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function absUrl(rel) { return new URL(rel, document.baseURI).href; }
+
+  function kb(n) { return Math.max(1, Math.round(n / 1024)) + " KB"; }
+
+  function copy(text, btn) {
+    var done = function () {
+      btn.textContent = "Copied";
+      btn.classList.add("done");
+      setTimeout(function () { btn.textContent = "Copy link"; btn.classList.remove("done"); }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+
+  function fallback(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function render(p) {
+    var t = document.getElementById("card").content.cloneNode(true);
+    var latest = p.versions.filter(function (v) { return v.version === p.version; })[0] || p.versions[0];
+    var url = absUrl(latest.file);
+
+    var ic = ICONS[p.slug] || ICONS._;
+    var icon = t.querySelector(".icon");
+    icon.style.background = ic.bg;
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic.svg + "</svg>";
+
+    t.querySelector("h3").textContent = p.name;
+    t.querySelector(".meta").textContent =
+      "v" + latest.version + " · by " + (p.author || "unknown") + " · up to " + p.max_peers + " people · " + kb(latest.size);
+    t.querySelector(".desc").textContent = p.description;
+
+    var caps = t.querySelector(".caps");
+    p.capabilities.forEach(function (c) {
+      caps.appendChild(el("li", c, CAP_TEXT[c] || c));
+    });
+    if (p.domains && p.domains.length) {
+      caps.appendChild(el("li", "net", "Talks to " + p.domains.join(", ")));
+    }
+    if (p.allow_user_urls) {
+      caps.appendChild(el("li", "net", "Can open links you give it (Rawdio asks you first)"));
+    }
+    if (!caps.children.length) caps.appendChild(el("li", "", "Nothing extra: no sites, no member list"));
+
+    t.querySelector(".url").textContent = url;
+    t.querySelector(".url").title = url;
+    var btn = t.querySelector("button");
+    btn.addEventListener("click", function () { copy(url, btn); });
+
+    var sha = t.querySelector(".sha");
+    sha.appendChild(el("b", "", "SHA-256 "));
+    sha.appendChild(el("span", "mono", latest.sha256));
+
+    var links = t.querySelector(".links");
+    var src = el("a", "", "Source code"); src.href = REPO + "/tree/main/" + p.source; links.appendChild(src);
+    var rd = el("a", "", "Details"); rd.href = REPO + "/blob/main/" + p.source + "/README.md"; links.appendChild(rd);
+    var dl = el("a", "", "Download .rprog"); dl.href = url; dl.setAttribute("download", ""); links.appendChild(dl);
+
+    var older = p.versions.filter(function (v) { return v !== latest; });
+    if (older.length) {
+      var d = el("details");
+      d.appendChild(el("summary", "", "Older versions (" + older.length + ")"));
+      var ul = el("ul");
+      older.forEach(function (v) {
+        var li = el("li"); var a = el("a", "", "v" + v.version); a.href = absUrl(v.file);
+        li.appendChild(a); li.appendChild(el("span", "mono", "  " + v.sha256.slice(0, 16) + "…"));
+        ul.appendChild(li);
+      });
+      d.appendChild(ul);
+      t.querySelector(".card").appendChild(d);
+    }
+    return t;
+  }
+
+  fetch("programs.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (cat) {
+      var grid = document.getElementById("programs");
+      grid.textContent = "";
+      cat.programs.forEach(function (p) { grid.appendChild(render(p)); });
+    })
+    .catch(function () {
+      var grid = document.getElementById("programs");
+      grid.textContent = "";
+      grid.appendChild(el("p", "error", "Couldn't load the program list. Try reloading the page."));
+    });
+})();
+</script>
+</body>
+</html>

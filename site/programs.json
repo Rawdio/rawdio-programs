@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "programs": [
+    {
+      "slug": "jukebox",
+      "id": "app.rawdio.jukebox",
+      "name": "Community Jukebox",
+      "author": "Rawdio",
+      "description": "Listen to music together. Start a listening group from your own Subsonic server (Navidrome, Airsonic, Gonic, Funkwhale, ...), a direct HTTPS audio link or a Radio Garden station, and everyone who joins hears the same song at the same moment.",
+      "version": "3.0.0",
+      "capabilities": [
+        "media",
+        "http",
+        "storage",
+        "room"
+      ],
+      "domains": [],
+      "allow_user_urls": true,
+      "max_peers": 32,
+      "source": "programs/jukebox",
+      "versions": [
+        {
+          "version": "3.0.0",
+          "file": "bundles/jukebox-3.0.0.rprog",
+          "sha256": "e9c4e550cf6d2295d6be30299fefd285b8cb466f02e9c433bdfb04e05f620838",
+          "size": 51640
+        }
+      ]
+    },
+    {
+      "slug": "pong",
+      "id": "app.rawdio.pong",
+      "name": "Rawdio Pong",
+      "author": "Rawdio",
+      "description": "Classic two-player paddle tennis inside your community. The first two people to open it play; everyone else watches the match live.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 16,
+      "source": "programs/pong",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/pong-1.0.0.rprog",
+          "sha256": "832b81fea77aaaf6dbaf2177b2c4918178559d3c33ef9fbc62489c06dc9f124e",
+          "size": 2917
+        }
+      ]
+    }
+  ]
+}

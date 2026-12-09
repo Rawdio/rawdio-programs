@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "app.rawdio.jukebox",
+  "name": "Community Jukebox",
+  "version": "3.0.0",
+  "author": "Rawdio",
+  "entry": "main.lua",
+  "capabilities": ["media", "http", "storage", "room"],
+  "domains": [],
+  "allow_user_urls": true,
+  "max_peers": 32
+}
