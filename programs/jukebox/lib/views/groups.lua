@@ -312,11 +312,12 @@ local function server_strip(ui)
     local inp = cv:input()
     local W = inp.w
     cv:rect(0, 4, W, 48, K.card, 10)
-    local connect_click, disc_click = false, false
+    local connect_click, disc_click, refresh_click = false, false, false
     if A.my_src then
+        local my_lib = A.current_lib(A.my_src)
         cv:circle(18, 28, 4.5, "success")
         local label = U.host_of(A.my_src.b) .. "  ·  " .. A.my_src.u
-        cv:text(30, 19, label, "small", "text", "left", W - 160)
+        cv:text(30, 19, label, "small", "text", "left", math.max(40, W - 230))
         if confirm_disconnect then
             local pw
             pw, disc_click = K.pill(cv, inp, "Disconnect", W - 12, 13, 30, { align_right = true, fill = K.card })
@@ -324,8 +325,11 @@ local function server_strip(ui)
                 confirm_disconnect = false
             end
         else
-            local _, ask = K.pill(cv, inp, "Disconnect", W - 12, 13, 30, { align_right = true, icon = "leave", fill = K.card })
+            local dw, ask = K.pill(cv, inp, "Disconnect", W - 12, 13, 30, { align_right = true, icon = "leave", fill = K.card })
             if ask then confirm_disconnect = true end
+            local rlbl = my_lib.loading > 0 and "Syncing…" or "Refresh"
+            local _, rc = K.pill(cv, inp, rlbl, W - 12 - dw - 8, 13, 30, { align_right = true, fill = K.card })
+            if rc and my_lib.loading == 0 then refresh_click = true end
         end
     else
         cv:icon("library_music", 14, 18, 20, "dim")
@@ -337,6 +341,8 @@ local function server_strip(ui)
     if disc_click then
         confirm_disconnect = false
         A.disconnect()
+    elseif refresh_click then
+        A.refresh_library(A.my_src)
     elseif connect_click then
         A.push({ v = "connect" })
     end

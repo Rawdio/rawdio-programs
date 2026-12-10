@@ -7,6 +7,7 @@ Listen to music together. Start a listening group from your own Subsonic server 
 - **Listening groups.** Several groups can play at once; anyone can join one, start their own, or move between them.
 - **Shared libraries.** A group can share up to four Subsonic libraries. Members browse playlists, new albums and search them as if they were their own.
 - **One queue per group.** Now playing and Up next are the same for everyone in the group.
+- **Fresh lists and seeking.** Refresh (or Ctrl+R) reloads a library, playlist or album; drag the seek bar to preview a position and let go to jump there.
 - **Links and radio.** Paste any HTTPS audio stream, or a `radio.garden/listen/...` page.
 - **Plays nice with voice.** Music is ducked while people talk, and echo cancellation removes it from your mic.
 

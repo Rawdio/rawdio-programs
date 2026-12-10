@@ -82,7 +82,9 @@ function on_init(ctx)
         return
     end
     if ctx.snapshot then
+        A.in_init = true
         G.on_dir_snapshot(ctx.snapshot, ctx.snapshot_rev)
+        A.in_init = false
     elseif ctx.snapshot_rev then
         G.snap_rev = ctx.snapshot_rev
     end

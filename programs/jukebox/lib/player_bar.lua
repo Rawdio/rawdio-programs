@@ -19,34 +19,88 @@ local function subtitle(t)
     return ""
 end
 
--- The seek bar; dragging shows where it lands and sends one seek on release.
+-- The seek bar; dragging keeps the original playback position untouched while letting the user
+-- smoothly preview and pick a target position, applying the seek only when they let go.
 local function seek_bar(cv, inp, x, y, w, pos, dur, live)
-    local hit_h = 18
-    local over = U.inside(inp, x - 6, y - hit_h * 0.5, w + 12, hit_h)
+    local hit_h = 20
+    local over = not live and dur > 0 and U.inside(inp, x - 6, y - hit_h * 0.5, w + 12, hit_h)
     local hov = over and inp.hovered and inp.pointer == "mouse"
-    if dur > 0 and inp.mouse_clicked and over then
-        A.seek_drag = U.clamp((inp.mouse_x - x) / w, 0, 1)
-    end
-    if A.seek_drag then
-        if inp.mouse_down then
-            A.seek_drag = U.clamp((inp.mouse_x - x) / w, 0, 1)
+
+    -- Hold the newly committed seek position briefly until the player/host reflects it so
+    -- releasing the knob never jumps back to the old position for a few frames.
+    local eff_pos = pos
+    if A.seek_pending then
+        local sp = A.seek_pending
+        local age = A.now_ms() - sp.at_ms
+        if A.state.seq ~= sp.seq or age > 1500 or age < 0 or math.abs(pos - sp.pos_ms) < 750 then
+            A.seek_pending = nil
         else
-            A.send({ op = "seek", pos_ms = math.floor(A.seek_drag * dur) })
-            A.seek_drag = nil
+            eff_pos = sp.pos_ms
         end
     end
-    local frac = live and 1 or (dur > 0 and U.clamp(pos / dur, 0, 1) or 0)
-    if A.seek_drag then frac = A.seek_drag end
-    local th = (hov or A.seek_drag) and 5 or 4
+
+    if live or dur <= 0 then
+        A.seek_drag = nil
+        A.seek_pending = nil
+    else
+        if inp.mouse_clicked and over then
+            A.seek_drag = U.clamp((inp.mouse_x - x) / w, 0, 1)
+        end
+        if A.seek_drag then
+            if cv:key_pressed("escape") then
+                A.seek_drag = nil
+            else
+                local down = (inp.pointer_down ~= nil) and inp.pointer_down or inp.mouse_down
+                if down then
+                    A.seek_drag = U.clamp((inp.mouse_x - x) / w, 0, 1)
+                else
+                    local target_ms = math.floor(A.seek_drag * dur + 0.5)
+                    A.seek_pending = { pos_ms = target_ms, at_ms = A.now_ms(), seq = A.state.seq }
+                    A.send({ op = "seek", pos_ms = target_ms })
+                    A.seek_drag = nil
+                    eff_pos = target_ms
+                end
+            end
+        end
+    end
+
+    local real_frac = live and 1 or (dur > 0 and U.clamp(eff_pos / dur, 0, 1) or 0)
+    local dragging = A.seek_drag ~= nil
+    local th = (hov or dragging) and 5 or 4
     cv:rect(x, y - th * 0.5, w, th, "border", th * 0.5)
-    if frac > 0 then
-        -- whole pixels: the bar changes (and costs a frame) only when it moves a pixel
-        cv:rect(x, y - th * 0.5, math.max(th, math.floor(w * frac + 0.5)), th, (hov or A.seek_drag) and "accent" or "text", th * 0.5)
+
+    if dragging then
+        -- Keep the original playback bar in place and show a preview range + draggable knob.
+        local preview_frac = A.seek_drag
+        local lo = math.min(real_frac, preview_frac)
+        local hi = math.max(real_frac, preview_frac)
+        if hi > lo then
+            local rx = x + w * lo
+            local rw = math.max(th, w * (hi - lo))
+            cv:rect(rx, y - th * 0.5, rw, th, U.mix(K.T.border, K.T.accent, 0.55), th * 0.5)
+        end
+        if real_frac > 0 then
+            cv:rect(x, y - th * 0.5, math.max(th, math.floor(w * real_frac + 0.5)), th, "text", th * 0.5)
+        end
+        -- Anchor marker showing the current playback position while picking a new one.
+        cv:circle(x + w * real_frac, y, 4, "text")
+        -- Smooth draggable target knob (no pixel snapping).
+        local kx = x + w * preview_frac
+        cv:circle(kx, y, 7.5, "accent")
+        cv:circle(kx, y, 3, "on_accent")
+        return math.floor(preview_frac * dur + 0.5), true
     end
-    if (hov or A.seek_drag) and not live then
-        cv:circle(x + math.floor(w * frac + 0.5), y, 7, "text")
+
+    if real_frac > 0 then
+        -- whole pixels when idle: the bar changes (and costs a frame) only when it moves a pixel
+        cv:rect(x, y - th * 0.5, math.max(th, math.floor(w * real_frac + 0.5)), th, hov and "accent" or "text", th * 0.5)
     end
-    return A.seek_drag and math.floor(A.seek_drag * dur) or pos
+    if hov and not live then
+        local hx = U.clamp(inp.mouse_x, x, x + w)
+        cv:circle(hx, y, 5, U.mix(K.T.border, K.T.accent, 0.7))
+        cv:circle(x + math.floor(w * real_frac + 0.5), y, 6.5, "text")
+    end
+    return eff_pos, false
 end
 
 -- The status note, as a toast on a strip above the bar (part of the footer: the content above
@@ -119,13 +173,13 @@ local function full(ui, w)
 
     local bw = math.min(W * 0.42, 560)
     local bx = cx - bw * 0.5
-    local shown = seek_bar(cv, inp, bx, oy + 64, bw, pos, dur, live)
+    local shown, seeking = seek_bar(cv, inp, bx, oy + 64, bw, pos, dur, live)
     if live then
         local on = not st.playing or K.step(ui, 800) % 2 == 0
         cv:circle(bx - 38, oy + 64, 3, on and "danger" or "muted")
         cv:text(bx - 10, oy + 57, "LIVE", "tiny", "dim", "right")
     else
-        cv:text(bx - 10, oy + 57, U.fmt_ms(shown), "tiny", "dim", "right")
+        cv:text(bx - 10, oy + 57, U.fmt_ms(shown), "tiny", seeking and "accent" or "dim", "right")
         cv:text(bx + bw + 10, oy + 57, dur > 0 and U.fmt_ms(dur) or "--:--", "tiny", "dim")
     end
 
@@ -194,6 +248,8 @@ end
 
 function B.footer(ui, w)
     if not A.state.now then
+        A.seek_drag = nil
+        A.seek_pending = nil
         if note_active() then
             local cv = ui.footer(NOTE_H)
             draw_note(ui, cv, cv:input().w)

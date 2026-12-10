@@ -23,6 +23,7 @@ G.snap_rev = 0
 G.dir_hosting = false
 G.snap_dirty = false
 G.snap_inflight = nil
+G.dir_local_dirty = false -- local G.dir changed while non-host (e.g. previous host left before on_host_change)
 
 -- Peer display names cached from room.members() and on_peer_join().
 G.peer_names = {}
@@ -35,6 +36,8 @@ local last_synced = {}
 
 -- Hook installed by app.lua: called whenever G.dir changes.
 G.on_dir_changed = nil
+-- Hook installed by app.lua: called after net.host_id() changes.
+G.on_host_changed = nil
 
 ---------------------------------------------------------------------------------------------
 -- Peer names & helpers
@@ -70,6 +73,9 @@ function G.on_peer_join(peer)
         G.peer_names[peer.id] = U.cut(peer.name, 32)
     end
     G.refresh_names()
+    if net.is_host() and G.dir_hosting and G.snap_dirty then
+        G.publish_dir()
+    end
 end
 
 function G.peer_name(id)
@@ -310,6 +316,7 @@ function G.on_dir_snapshot(data, rev)
     end
     if rev then G.snap_rev = rev end
     if type(data) ~= "table" then return end
+    G.dir_local_dirty = false
     G.dir = G.sane_dir(data)
     if G.on_dir_changed then G.on_dir_changed() end
 end
@@ -319,8 +326,12 @@ function G.on_host_change()
     G.snap_dirty = false
     G.snap_inflight = nil
     if net.is_host() then
-        G.reconcile_peers()
+        -- Always publish when promoted if our local G.dir diverged before host_change arrived
+        -- (the server sends PEER_LEAVE before PEER_HOST_CHANGE, so on_peer_leave already removed
+        -- the old host from local G.dir while net.is_host() was still false).
+        G.reconcile_peers(G.dir_local_dirty or #G.dir.groups > 0 or G.snap_rev > 0)
     end
+    if G.on_host_changed then G.on_host_changed() end
 end
 
 local function remove_member_from_all(uid)
@@ -343,7 +354,7 @@ local function remove_member_from_all(uid)
     return changed
 end
 
-function G.reconcile_peers()
+function G.reconcile_peers(force_publish)
     if not net.is_host() then return end
     local online = {}
     for _, p in ipairs(net.peers()) do online[p] = true end
@@ -364,12 +375,13 @@ function G.reconcile_peers()
             changed = true
         end
     end
-    if changed then
+    if changed or force_publish then
+        G.dir_local_dirty = false
         G.dir_hosting = true
         G.dir.by = net.me()
         G.dir.v = ((G.dir.v or 0) + 1) % 1000000
         G.publish_dir()
-        if G.on_dir_changed then G.on_dir_changed() end
+        if changed and G.on_dir_changed then G.on_dir_changed() end
     end
 end
 
@@ -377,10 +389,13 @@ function G.on_peer_leave(peer_id)
     last_synced[peer_id] = nil
     if remove_member_from_all(peer_id) then
         if net.is_host() then
+            G.dir_local_dirty = false
             G.dir_hosting = true
             G.dir.by = net.me()
             G.dir.v = ((G.dir.v or 0) + 1) % 1000000
             G.publish_dir()
+        else
+            G.dir_local_dirty = true
         end
         if G.on_dir_changed then G.on_dir_changed() end
     end

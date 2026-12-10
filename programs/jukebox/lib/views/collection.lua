@@ -72,11 +72,21 @@ local function actions(ui, v, d, src)
     if K.icon_button(cv, inp, "queue_music", 148, 38, { size = 26, disabled = #tracks == 0 }) then
         A.add_list(tracks, src)
     end
+    local refresh_clicked = false
+    if src then
+        if cv:key_pressed("r") and cv:key_down("ctrl") then refresh_clicked = true end
+        local rlbl = d.loading and "Syncing…" or "Refresh"
+        local _, rc = K.pill(cv, inp, rlbl, inp.w, 24, 28, { align_right = true })
+        if rc and not d.loading then refresh_clicked = true end
+    end
     if d.loading then
         local a = (K.step(ui, 40) % 25) * 14.4
         cv:ring(196, 38, 8, 11, a, a + 270, "dim")
     end
     cv:done()
+    if refresh_clicked and src and not d.loading then
+        A.load_collection(v.kind, v.id, src, true)
+    end
 end
 
 local function table_head(ui, show_album)

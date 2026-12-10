@@ -59,7 +59,9 @@ A.details = {}          -- "<src_key>:<kind>:<id>" -> collection with tracks / {
 A.details_order = {}
 A.nav = { { v = "connect" } }
 A.search = { q = "", sent_q = "", src_key = "", typed_ms = 0, res = nil, loading = false, err = nil }
-A.seek_drag = nil       -- 0..1 while dragging the seek bar
+A.seek_drag = nil       -- 0..1 preview position while dragging the seek bar
+A.seek_pending = nil    -- { pos_ms, at_ms, seq } right after releasing seek drag
+A.in_init = false       -- true while applying initial snapshot in on_init
 A.T = nil               -- ui.theme() of this frame
 
 function A.now_ms()
@@ -305,13 +307,17 @@ local function set_detail(k, val)
     A.details[k] = val
 end
 
-function A.load_home(src)
+function A.load_home(src, opts)
     src = src or A.browse_src()
     if not src then return end
+    opts = opts or {}
     local lib = A.current_lib(src)
+    if lib.loading > 0 then return end
     lib.err = nil
     lib.retry_prompt = false
-    local opts = sub_opts(src)
+    local notify = opts.notify == true
+    local any_err = false
+    local sub_o = sub_opts(src)
     local function done(field)
         return function(ok, data)
             lib.loading = math.max(0, lib.loading - 1)
@@ -320,12 +326,16 @@ function A.load_home(src)
             else
                 lib[field] = lib[field] or {}
                 lib.err = data
+                any_err = true
+            end
+            if notify and lib.loading == 0 then
+                A.set_note(any_err and (lib.err or "Couldn't refresh library") or "Library updated")
             end
         end
     end
     local function load_albums()
         lib.loading = lib.loading + 1
-        local ok2, note2, code2 = sub.get(src, "getAlbumList2", { type = "newest", size = 24 }, done("albums"), opts)
+        local ok2, note2, code2 = sub.get(src, "getAlbumList2", { type = "newest", size = 24 }, done("albums"), sub_o)
         if not ok2 then
             lib.loading = math.max(0, lib.loading - 1)
             if code2 == "prompt_pending" then
@@ -333,6 +343,8 @@ function A.load_home(src)
             else
                 lib.albums = lib.albums or {}
                 lib.err = note2
+                any_err = true
+                if notify and lib.loading == 0 then A.set_note(note2 or "Couldn't refresh library") end
             end
         elseif note2 then
             A.set_note(note2)
@@ -342,15 +354,17 @@ function A.load_home(src)
     lib.loading = 1
     local deferred_albums = false
     local ok, note, code = sub.get(src, "getPlaylists", nil, function(ok1, data)
-        done("playlists")(ok1, data)
-        if deferred_albums then
-            if ok1 then
-                load_albums()
-            else
+        if deferred_albums and ok1 then
+            -- Start albums before decrementing loading to 0 so notify fires once both complete.
+            load_albums()
+            done("playlists")(ok1, data)
+        else
+            if deferred_albums and not ok1 then
                 lib.albums = lib.albums or {}
             end
+            done("playlists")(ok1, data)
         end
-    end, opts)
+    end, sub_o)
     if not ok then
         lib.loading = 0
         if code == "prompt_pending" then
@@ -362,6 +376,7 @@ function A.load_home(src)
         lib.playlists = lib.playlists or {}
         lib.albums = lib.albums or {}
         lib.err = note
+        if notify then A.set_note(note or "Couldn't refresh library") end
         return
     end
     if note then
@@ -373,6 +388,31 @@ function A.load_home(src)
     load_albums()
 end
 
+-- Reload playlists, new albums, and invalidate cached playlist/album track lists for src.
+function A.refresh_library(src)
+    src = src or A.browse_src()
+    if not src then return end
+    local sk = A.src_key(src)
+    if sk == "" then return end
+    local lib = A.current_lib(src)
+    if lib.loading > 0 then return end
+    local prefix = sk .. ":"
+    for i = #A.details_order, 1, -1 do
+        local dk = A.details_order[i]
+        if dk:sub(1, #prefix) == prefix then
+            local entry = A.details[dk]
+            if not entry or not entry.loading then
+                table.remove(A.details_order, i)
+                A.details[dk] = nil
+            end
+        end
+    end
+    if A.search.src_key == sk then
+        A.search.sent_q = ""
+    end
+    A.load_home(src, { notify = true })
+end
+
 function A.tick_library_retries()
     local bs = A.browse_src()
     if not bs then return end
@@ -382,25 +422,47 @@ function A.tick_library_retries()
     end
 end
 
-function A.load_collection(kind, id, src)
+function A.load_collection(kind, id, src, force)
     src = src or A.browse_src()
     if not src then return end
     local k = A.detail_key(kind, id, src)
     local d = A.details[k]
-    if d and (d.loading or d.tracks) then return end
-    set_detail(k, { loading = true })
+    if d and d.loading then return end
+    if not force and d and d.tracks then return end
+    local prev = (force and d and d.tracks) and d or nil
+    if prev then
+        prev.loading = true
+        prev.err = nil
+    else
+        set_detail(k, { loading = true })
+    end
     local ok, note = sub.get(src, kind == "album" and "getAlbum" or "getPlaylist", { id = id }, function(ok2, data)
         if ok2 then
             set_detail(k, data)
+            if force then
+                A.set_note((kind == "album" and "Album" or "Playlist") .. " updated")
+            end
             if A.autoplay == k then
                 A.autoplay = nil
                 A.play_list(data.tracks, 1, A.ctx_label(data), A.ctx_key(kind, id, src), src)
             end
         else
-            set_detail(k, { err = data })
+            if prev then
+                prev.loading = false
+                A.set_note(data or "Couldn't refresh")
+            else
+                set_detail(k, { err = data })
+            end
         end
     end, sub_opts(src))
-    if not ok then set_detail(k, { err = note }) end
+    if not ok then
+        if prev then
+            prev.loading = false
+            A.set_note(note or "Couldn't refresh")
+        else
+            set_detail(k, { err = note })
+        end
+    end
 end
 
 function A.ctx_label(c)
@@ -677,6 +739,8 @@ function A.on_dir_changed()
         -- Reset per-group playback state when switching or leaving groups.
         A.state = empty_state(new_gid)
         A.browse_key = nil
+        A.seek_drag = nil
+        A.seek_pending = nil
         A.search = { q = "", sent_q = "", src_key = "", typed_ms = 0, res = nil, loading = false, err = nil }
 
         if not new_gid then
@@ -685,6 +749,13 @@ function A.on_dir_changed()
         end
 
         if g.host == me then
+            -- If we just joined the program and received a stale snapshot listing us as host of
+            -- a multi-member group we did not create, do not overwrite it with empty state; wait
+            -- for the coordinator's reconciled snapshot.
+            if A.in_init and not A.pending_create and #g.members > 1 then
+                if A.on_state then A.on_state() end
+                return
+            end
             -- We just created this group.
             local pc = A.pending_create
             A.pending_create = nil
@@ -736,6 +807,22 @@ function A.on_dir_changed()
 end
 
 G.on_dir_changed = A.on_dir_changed
+
+G.on_host_changed = function()
+    -- If we host a listening group (and aren't the new directory coordinator), re-announce our
+    -- group's now-playing preview and libraries to the new coordinator.
+    if A.my_gid and A.is_group_host() and not net.is_host() then
+        local st = A.state
+        G.send_dir({
+            op = "dir_update",
+            gid = A.my_gid,
+            now_ti = st.now and st.now.ti or "",
+            now_ar = st.now and st.now.ar or "",
+            playing = st.now ~= nil and st.playing == true,
+            libs = G.public_libs_of(st.srcs),
+        })
+    end
+end
 
 function A.on_srcs_updated()
     local bs = A.browse_src()

@@ -81,11 +81,22 @@ function V.draw(ui, w, h)
         end
     end
     if bs and cv:key_pressed("f") and cv:key_down("ctrl") then A.push({ v = "search" }) end
+    local refresh_clicked = false
+    if bs and cv:key_pressed("r") and cv:key_down("ctrl") then refresh_clicked = true end
 
-    -- Row 2 inside header: either multi-library switcher tabs or single server badge
+    -- Row 2 inside header: either multi-library switcher tabs or single server badge, plus Refresh
     local hy = compact and 44 or 56
     local switched_key = nil
     local share_clicked = false
+    local ref_w = 0
+    if bs then
+        local rh = show_tabs and 28 or 24
+        local rlbl = lib.loading > 0 and "Syncing…" or "Refresh"
+        local rc
+        ref_w, rc = K.pill(cv, inp, rlbl, inp.w, hy, rh, { align_right = true })
+        if rc and lib.loading == 0 then refresh_clicked = true end
+    end
+    local row2_right = ref_w > 0 and (inp.w - ref_w - 8) or inp.w
     if show_tabs then
         local tx = 0
         for _, entry in ipairs(libs) do
@@ -93,19 +104,19 @@ function V.draw(ui, w, h)
             local pw, clicked = K.pill(cv, inp, entry.label, tx, hy, 28, {
                 dot = active and "success" or nil,
                 active = active,
-                max_w = 180,
+                max_w = math.min(180, math.max(80, row2_right - tx)),
             })
             if clicked then switched_key = entry.key end
             tx = tx + pw + 8
-            if tx > inp.w - 110 then break end
+            if tx > row2_right - 90 then break end
         end
-        if my_g and A.my_src and not A.my_lib_shared() and tx < inp.w - 90 then
+        if my_g and A.my_src and not A.my_lib_shared() and tx < row2_right - 90 then
             local _, sc = K.pill(cv, inp, "+ Share mine", tx, hy, 28)
             if sc then share_clicked = true end
         end
     elseif bs then
         local host = U.host_of(bs.b) .. "  ·  " .. bs.u
-        local hw = math.min(inp.w - 20, cv:measure(host, "mini") + 34)
+        local hw = math.max(48, math.min(row2_right, cv:measure(host, "mini") + 34))
         cv:rect(0, hy, hw, 24, K.card, 12)
         cv:circle(13, hy + 12, 4, lib.err and "warning" or "success")
         cv:text(24, hy + 5, host, "mini", "dim", "left", hw - 32)
@@ -119,6 +130,9 @@ function V.draw(ui, w, h)
     if share_clicked then
         A.toggle_share_my_lib()
         return
+    end
+    if refresh_clicked and bs then
+        A.refresh_library(bs)
     end
 
     -- No Subsonic library in this group yet
