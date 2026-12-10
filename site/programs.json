@@ -2,12 +2,107 @@
   "schema": 1,
   "programs": [
     {
+      "slug": "beats",
+      "id": "app.rawdio.beats",
+      "name": "Beat Grid",
+      "author": "Rawdio",
+      "description": "A 16-step beat everyone edits and hears together: four drum rows, a five-note melody on a pentatonic scale (so any combination sounds good) and a bass line. Every device plays the same step at the same moment, and the groove is kept for the next session.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio",
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 32,
+      "source": "programs/beats",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/beats-1.0.0.rprog",
+          "sha256": "a78988a31b43b73c85bb83d081c08b2ffd1c76fcb33472e2aac37105661ab0e9",
+          "size": 13275
+        }
+      ]
+    },
+    {
+      "slug": "dice",
+      "id": "app.rawdio.dice",
+      "name": "Dice Tray",
+      "author": "Rawdio",
+      "description": "Roll dice for the whole table, or privately for yourself. Tap dice to build a roll or type one in dice notation (2d20kh1+5, 4d6dl1, 3d6!, d%), and keep favourite rolls one tap away.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio",
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 64,
+      "source": "programs/dice",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/dice-1.0.0.rprog",
+          "sha256": "18821ff4ace2cbd65c686f1d8706fd3373ab957e9afa0e4a146926be873db279",
+          "size": 16096
+        }
+      ]
+    },
+    {
+      "slug": "focus",
+      "id": "app.rawdio.focus",
+      "name": "Focus Room",
+      "author": "Rawdio",
+      "description": "One Pomodoro timer for everyone in the program, alone or together: focus, a short break, and a long break every fourth round. Each person can say what they are working on and tick it off, and today's focus time is counted for you.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio",
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 64,
+      "source": "programs/focus",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/focus-1.0.0.rprog",
+          "sha256": "32be1a066ad4ddbafce9dac86285ee0b90fa2b5874c29d4e60068babdbd3a70d",
+          "size": 13839
+        }
+      ]
+    },
+    {
+      "slug": "fourrow",
+      "id": "app.rawdio.fourrow",
+      "name": "Four in a Row",
+      "author": "Rawdio",
+      "description": "Drop discs and get four in a line. Two people take the seats and everyone else watches; if nobody takes the other seat, play against the computer.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 64,
+      "source": "programs/fourrow",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/fourrow-1.0.0.rprog",
+          "sha256": "3ad4bfc82459b6eb8bebd459079e14ce4a58b8fc2d7f4c291c2e57003daa4047",
+          "size": 13987
+        }
+      ]
+    },
+    {
       "slug": "jukebox",
       "id": "app.rawdio.jukebox",
       "name": "Community Jukebox",
       "author": "Rawdio",
       "description": "Listen to music together. Start a listening group from your own Subsonic server (Navidrome, Airsonic, Gonic, Funkwhale, ...), a direct HTTPS audio link or a Radio Garden station, and everyone who joins hears the same song at the same moment.",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "capabilities": [
         "media",
         "http",
@@ -20,10 +115,83 @@
       "source": "programs/jukebox",
       "versions": [
         {
+          "version": "3.1.0",
+          "file": "bundles/jukebox-3.1.0.rprog",
+          "sha256": "c513116e085bd94499e987b8cebad8035e2053f9d099e80d47f4b9dccfcf992f",
+          "size": 53784
+        },
+        {
           "version": "3.0.0",
           "file": "bundles/jukebox-3.0.0.rprog",
           "sha256": "e9c4e550cf6d2295d6be30299fefd285b8cb466f02e9c433bdfb04e05f620838",
           "size": 51640
+        }
+      ]
+    },
+    {
+      "slug": "list",
+      "id": "app.rawdio.list",
+      "name": "Shared List",
+      "author": "Rawdio",
+      "description": "One checklist everyone edits together: groceries, packing, chores, a to-do. Add items, tick them off, and say \"I'll do it\" so others know an item is taken. The list is kept between sessions.",
+      "version": "1.0.0",
+      "capabilities": [
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 64,
+      "source": "programs/list",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/list-1.0.0.rprog",
+          "sha256": "630001f823ed3d53c006c8e2472e56c83a9a89a3c64ac8ef543bee1904d2bde7",
+          "size": 12094
+        }
+      ]
+    },
+    {
+      "slug": "pixels",
+      "id": "app.rawdio.pixels",
+      "name": "Pixel Board",
+      "author": "Rawdio",
+      "description": "A shared 32 \u00d7 32 pixel canvas everyone paints together: pen, eraser, fill, colour picker, a mirror for symmetric drawings and undo of your own strokes. The board is kept between sessions, and each person has a gallery of saved drawings.",
+      "version": "1.0.0",
+      "capabilities": [
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 32,
+      "source": "programs/pixels",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/pixels-1.0.0.rprog",
+          "sha256": "009bb6e0b092512a1e5f2ca9b86b1005aff21c59ce58b1b1abd1c7360f1a0be6",
+          "size": 16448
+        }
+      ]
+    },
+    {
+      "slug": "poll",
+      "id": "app.rawdio.poll",
+      "name": "Quick Poll",
+      "author": "Rawdio",
+      "description": "Ask everyone in the program a question and watch the answers come in live. Two to six answers, one or several choices each, names shown or hidden, and a random pick that everyone sees spin.",
+      "version": "1.0.0",
+      "capabilities": [],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 64,
+      "source": "programs/poll",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/poll-1.0.0.rprog",
+          "sha256": "625836a2e5396707ba09d4db30c362efb9cc5473db24cfdb16b82285d8d14a65",
+          "size": 13415
         }
       ]
     },

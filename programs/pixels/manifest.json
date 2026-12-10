@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "app.rawdio.pixels",
+  "name": "Pixel Board",
+  "version": "1.0.0",
+  "author": "Rawdio",
+  "entry": "main.lua",
+  "capabilities": ["storage"],
+  "domains": [],
+  "allow_user_urls": false,
+  "max_peers": 32
+}
