@@ -46,9 +46,11 @@
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
 
   header { padding: 56px 0 28px; }
-  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .brand { display: inline-flex; color: var(--text); align-items: center; gap: 14px; margin-bottom: 22px; }
   .brand img { width: 44px; height: 44px; border-radius: 10px; }
   .brand span { font-weight: 700; letter-spacing: 0.2px; }
+  .brand:hover { text-decoration: none; }
+  .brand:hover span { text-decoration: underline; }
   h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 12px; }
   .lede { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0; }
 
@@ -152,11 +154,11 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img src="logo.png" alt=""><span>Rawdio</span></div>
+    <a class="brand" href="https://rawdio.app" target="_blank" rel="noopener"><img src="logo.png" alt=""><span>Rawdio</span></a>
     <h1>Programs for your community</h1>
     <p class="lede">Shared music, games and tools that run right inside Rawdio, for everyone in your community. Copy a link, paste it into your server's settings, done.</p>
     <ol class="steps">
-      <li>Open <b>Server Settings → Programs</b> in Rawdio (owners and roles allowed to manage programs).</li>
+      <li>In Rawdio, <b>right-click your community's icon</b> and choose <b>Server Settings → Programs</b> (owners and roles allowed to manage programs).</li>
       <li>Paste the program's <b>link</b> below and press <b>Fetch</b>. Rawdio checks the file and shows what it asks for.</li>
       <li>Press <b>Install Program</b>. Members find it under <b>Programs</b> in the channel list.</li>
     </ol>
