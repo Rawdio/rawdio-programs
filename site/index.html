@@ -99,6 +99,33 @@
   .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
   .shot[hidden] { display: none; }
   .shot:hover img { opacity: 0.92; }
+  .shot { cursor: zoom-in; }
+
+  .viewer {
+    padding: 0; border: 0; background: transparent; color: #fff;
+    width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0;
+    overscroll-behavior: contain;
+  }
+  .viewer::backdrop { background: rgba(5, 8, 15, 0.88); }
+  .viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .viewer figure {
+    margin: 0; padding: max(56px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+  .viewer img {
+    display: block; max-width: min(100%, 1400px); max-height: calc(100% - 36px); width: auto; height: auto;
+    object-fit: contain; border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); background: #24252b;
+  }
+  .viewer figcaption { font-size: 14px; color: #cbd5e1; text-align: center; }
+  .viewer .close {
+    position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+    width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 26px; line-height: 1;
+  }
+  .viewer .close:hover { background: rgba(255, 255, 255, 0.22); }
+  .viewer .close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  body.viewing { overflow: hidden; }
   .card-head { display: flex; gap: 14px; align-items: flex-start; }
   .icon {
     flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
@@ -181,9 +208,14 @@
   </footer>
 </div>
 
+<dialog class="viewer" id="viewer" aria-label="Screenshot">
+  <button type="button" class="close" aria-label="Close">&times;</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</dialog>
+
 <template id="card">
   <article class="card">
-    <a class="shot" target="_blank" rel="noopener" hidden><img alt="" loading="lazy" decoding="async"></a>
+    <a class="shot" hidden><img alt="" loading="lazy" decoding="async"></a>
     <div class="card-head">
       <div class="icon"></div>
       <div>
@@ -314,6 +346,10 @@
       var img = shot.querySelector("img");
       img.src = p.screenshot;
       img.alt = p.name + " running in Rawdio";
+      shot.addEventListener("click", function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (openViewer(p.screenshot, img.alt)) e.preventDefault();
+      });
     }
 
     t.querySelector("h3").textContent = p.name;
@@ -411,6 +447,29 @@
     b.addEventListener("click", function () { choose(id); });
     return b;
   }
+
+  var viewer = document.getElementById("viewer");
+  var viewerImg = viewer.querySelector("img");
+  var viewerCap = viewer.querySelector("figcaption");
+
+  function openViewer(src, alt) {
+    if (typeof viewer.showModal !== "function") return false;
+    viewerImg.src = src;
+    viewerImg.alt = alt;
+    viewerCap.textContent = alt;
+    document.body.classList.add("viewing");
+    viewer.showModal();
+    return true;
+  }
+
+  viewer.querySelector(".close").addEventListener("click", function () { viewer.close(); });
+  viewer.addEventListener("click", function (e) {
+    if (e.target !== viewerImg) viewer.close();
+  });
+  viewer.addEventListener("close", function () {
+    document.body.classList.remove("viewing");
+    viewerImg.removeAttribute("src");
+  });
 
   window.addEventListener("hashchange", function () { current = wanted(); show(); });
 
