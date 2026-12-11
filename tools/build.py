@@ -92,12 +92,29 @@ def describe(folder):
     return " ".join(paras[0].split()) if paras else ""
 
 
+def load_categories():
+    """programs/categories.json: the page's filters, in order, each listing program slugs."""
+    path = PROGRAMS / "categories.json"
+    if not path.exists():
+        die("programs/categories.json is missing")
+    cats = json.loads(path.read_text()).get("categories", [])
+    seen = set()
+    for c in cats:
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", str(c.get("id", ""))) or not c.get("name"):
+            die(f"programs/categories.json: each category needs an id (a-z, 0-9, -) and a name: {c}")
+        if c["id"] in seen:
+            die(f"programs/categories.json: category {c['id']} is listed twice")
+        seen.add(c["id"])
+    return cats
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="verify only; write nothing")
     args = ap.parse_args()
 
     BUNDLES.mkdir(parents=True, exist_ok=True)
+    categories = load_categories()
     catalog = []
     stale = []
     ids = {}
@@ -159,15 +176,27 @@ def main():
             "allow_user_urls": bool(m.get("allow_user_urls", False)),
             "max_peers": m["max_peers"],
             "source": f"programs/{slug}",
+            "categories": [c["id"] for c in categories if slug in c["programs"]],
+            "screenshot": f"shots/{slug}.webp" if (SITE / "shots" / f"{slug}.webp").exists() else "",
             "versions": versions,
         })
+
+    slugs = {p["slug"] for p in catalog}
+    for c in categories:
+        for slug in c["programs"]:
+            if slug not in slugs:
+                die(f"programs/categories.json: {c['id']} lists {slug}, which is not in programs/")
+    for p in catalog:
+        if not p["categories"]:
+            die(f"{p['slug']}: in no category (add it to programs/categories.json)")
 
     if stale:
         for s in stale:
             print(f"error: {s}", file=sys.stderr)
         sys.exit(1)
 
-    text = json.dumps({"schema": 1, "programs": catalog}, indent=2) + "\n"
+    cats = [{"id": c["id"], "name": c["name"]} for c in categories]
+    text = json.dumps({"schema": 1, "categories": cats, "programs": catalog}, indent=2) + "\n"
     target = SITE / "programs.json"
     if args.check:
         if not target.exists() or target.read_text() != text:

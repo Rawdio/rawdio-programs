@@ -11,6 +11,14 @@ local U = require("lib.util")
 local K = require("lib.kit")
 local S = require("lib.shared")
 
+-- the header's icon: path data on a 100-unit square (cv:path), or this app icon on older apps
+local ICON = {
+    { "M20 16H80C84.4 16 88 19.6 88 24V26C88 30.4 84.4 34 80 34H20C15.6 34 12 30.4 12 26V24C12 19.6 15.6 16 20 16Z", nil, false },
+    { "M20 41H54C58.4 41 62 44.6 62 49V51C62 55.4 58.4 59 54 59H20C15.6 59 12 55.4 12 51V49C12 44.6 15.6 41 20 41Z", nil, false },
+    { "M20 66H68C72.4 66 76 69.6 76 74V76C76 80.4 72.4 84 68 84H20C15.6 84 12 80.4 12 76V74C12 69.6 15.6 66 20 66Z", nil, false },
+    icon = "graphic_eq",
+}
+
 local MAX_POLLS = 3
 local MAX_OPTS = 6
 local Q_BYTES = 140
@@ -375,7 +383,7 @@ function on_ui(ui, w, h)
     end
     local polls = S.doc.polls
     local n = #net.peers()
-    K.header(ui, "graphic_eq", "Quick Poll",
+    K.header(ui, ICON, "Quick Poll",
         n > 1 and (U.plural(n, "person", "people") .. " here · votes update live") or "Ask a question, see answers live",
         function(cv, inp, rx)
             if compose then return rx end

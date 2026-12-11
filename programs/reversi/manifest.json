@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "app.rawdio.reversi",
+  "name": "Reversi",
+  "version": "1.2.0",
+  "author": "Rawdio",
+  "entry": "main.lua",
+  "capabilities": ["audio"],
+  "domains": [],
+  "allow_user_urls": false,
+  "max_peers": 64
+}

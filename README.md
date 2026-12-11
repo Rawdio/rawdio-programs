@@ -11,10 +11,53 @@
 
 ---
 
+### Games
+
 | Program | What it is | Asks for |
 |---|---|---|
-| [**Community Jukebox**](programs/jukebox) | Listening groups in sync: your Subsonic library (Navidrome, Airsonic, Gonic, ...), any HTTPS stream or Radio Garden. Shared queue, shared libraries, several groups at once. | `media` `http` `storage` `room` |
-| [**Rawdio Pong**](programs/pong) | Two-player paddle tennis; everyone else watches live. Keyboard, mouse or touch. | `audio` |
+| [**Chess**](programs/chess) | Two seats at each table and up to three tables at once: sit as White or Black, start your own game when a table is busy, or watch any of them. | `audio` |
+| [**Reversi**](programs/reversi) | Place a disc so it traps a line of the other colour, and they all turn yours. | `audio` |
+| [**Four in a Row**](programs/fourrow) | Drop discs and get four in a line. | `audio` |
+| [**Minefield**](programs/mines) | Clear a minefield together: one board for everyone in the program, with each person's last squares ringed in their colour and an end card that says who cleared what. | `audio` |
+| [**Bricklight**](programs/bricklight) | A neon brick breaker. | `audio` `storage` |
+| [**Rawdio Pong**](programs/pong) | Classic two-player paddle tennis inside your community. | `audio` |
+
+### Party & quiz
+
+| Program | What it is | Asks for |
+|---|---|---|
+| [**Quiz Blitz**](programs/quiz) | A live multiple-choice quiz game. | `audio` `storage` |
+| [**Quiz Buzzer**](programs/buzzer) | A game-show buzzer for quiz nights in voice. | `audio` |
+| [**Spin the Wheel**](programs/wheel) | Let chance decide who goes first, what to play or who pays. | `audio` `storage` |
+| [**Pixel Board**](programs/pixels) | A shared 32 × 32 pixel canvas everyone paints together: pen, eraser, fill, colour picker, a mirror for symmetric drawings and undo of your own strokes. | `storage` |
+| [**Soundboard**](programs/soundboard) | A rimshot for a bad joke, applause for a good one, an air horn for a win. | `audio` |
+
+### Tabletop
+
+| Program | What it is | Asks for |
+|---|---|---|
+| [**Dice Tray**](programs/dice) | Roll dice for the whole table, or privately for yourself. | `audio` `storage` |
+| [**Initiative**](programs/initiative) | Turn order, hit points and conditions for a tabletop fight, shared with the whole table. | `audio` `storage` |
+| [**Scoreboard**](programs/score) | Keep score for a board game, a quiz or a tournament night. | `audio` `storage` |
+
+### Music & sound
+
+| Program | What it is | Asks for |
+|---|---|---|
+| [**Community Jukebox**](programs/jukebox) | Listen to music together. | `media` `http` `storage` `room` |
+| [**Beat Grid**](programs/beats) | A 16-step beat everyone edits and hears together: four drum rows, a five-note melody on a pentatonic scale (so any combination sounds good) and a bass line. | `audio` `storage` |
+| [**Soundboard**](programs/soundboard) | A rimshot for a bad joke, applause for a good one, an air horn for a win. | `audio` |
+
+### Plan & decide
+
+| Program | What it is | Asks for |
+|---|---|---|
+| [**Quick Poll**](programs/poll) | Ask everyone in the program a question and watch the answers come in live. | nothing extra |
+| [**Find a Time**](programs/schedule) | Everyone paints when they are free this week, and the grid shows when most people can make it, in each person's own time zone. | `storage` |
+| [**Planning Poker**](programs/estimate) | Estimate a task together without anchoring on the first number said. | `audio` `storage` |
+| [**Shared List**](programs/list) | One checklist everyone edits together: groceries, packing, chores, a to-do. | `storage` |
+| [**Focus Room**](programs/focus) | One Pomodoro timer for everyone in the program, alone or together: focus, a short break, and a long break every fourth round. | `audio` `storage` |
+| [**Spin the Wheel**](programs/wheel) | Let chance decide who goes first, what to play or who pays. | `audio` `storage` |
 
 ## Install a program in your community
 
@@ -43,8 +86,10 @@ A program reaches only the sites listed in its manifest's `domains`. With `allow
 
 ```text
 programs/<slug>/      Program source: manifest.json, main.lua, lib/, assets/, README.md (not bundled)
+programs/categories.json  The install page's filters (Games, Tabletop, ...) and which programs are in each
 site/                 The GitHub Pages site
 site/bundles/         Published .rprog bundles, one per version, never rewritten
+site/shots/<slug>.webp  The program's screenshot on the install page (optional)
 site/programs.json    Catalog the page reads (generated)
 tools/build.py        Packs bundles and writes the catalog
 ```
@@ -91,7 +136,7 @@ Make `programs/<slug>/` with a `manifest.json`:
 }
 ```
 
-and a `README.md` whose first paragraph becomes the description on the install page. Bundles are limited to 512 KiB zipped, 2 MiB unzipped and 64 files; `build.py` checks this.
+and a `README.md` whose first paragraph becomes the description on the install page. Add its slug to at least one category in `programs/categories.json` (`build.py` refuses a program in none), and, if you like, a screenshot as `site/shots/<slug>.webp` (960 px wide, the program's page without the window's title bar). Bundles are limited to 512 KiB zipped, 2 MiB unzipped and 64 files; `build.py` checks this.
 
 ## License
 

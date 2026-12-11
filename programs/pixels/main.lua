@@ -10,6 +10,16 @@ local K = require("lib.kit")
 local S = require("lib.shared")
 local P = require("lib.pack")
 
+-- the header's icon: path data on a 100-unit square (cv:path), or this app icon on older apps
+local ICON = {
+    { "M50 10C26 10 10 28 10 50C10 72 28 90 48 90C56 90 58 84 55 78C52 71 57 65 65 65H75C84 65 90 59 90 50C90 27 72 10 50 10Z", false, nil, 8.5 },
+    { "M38.5 46C38.5 50.1 35.1 53.5 31 53.5C26.9 53.5 23.5 50.1 23.5 46C23.5 41.9 26.9 38.5 31 38.5C35.1 38.5 38.5 41.9 38.5 46Z", nil, false },
+    { "M49.5 28C49.5 32.1 46.1 35.5 42 35.5C37.9 35.5 34.5 32.1 34.5 28C34.5 23.9 37.9 20.5 42 20.5C46.1 20.5 49.5 23.9 49.5 28Z", nil, false },
+    { "M68.5 28C68.5 32.1 65.1 35.5 61 35.5C56.9 35.5 53.5 32.1 53.5 28C53.5 23.9 56.9 20.5 61 20.5C65.1 20.5 68.5 23.9 68.5 28Z", nil, false },
+    { "M79.5 44C79.5 48.1 76.1 51.5 72 51.5C67.9 51.5 64.5 48.1 64.5 44C64.5 39.9 67.9 36.5 72 36.5C76.1 36.5 79.5 39.9 79.5 44Z", nil, false },
+    icon = "library_music",
+}
+
 local N = 32
 local CELLS = N * N
 local BATCH = 96          -- cells in one paint op
@@ -513,7 +523,7 @@ local function draw_people(cv, x, y, w)
 end
 
 local function draw_gallery(ui, w, h)
-    K.header(ui, "library_music", "My drawings", "Saved on this device · open one to put it on the board for everyone",
+    K.header(ui, ICON, "My drawings", "Saved on this device · open one to put it on the board for everyone",
         function(cv, inp, rx)
             local bw, back = K.pill(cv, inp, "Back to board", rx, 16, 34, { icon = "back", align_right = true })
             if back then view = "board" end

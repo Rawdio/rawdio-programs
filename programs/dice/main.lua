@@ -10,6 +10,14 @@ local K = require("lib.kit")
 local S = require("lib.shared")
 local D = require("lib.dice")
 
+-- the header's icon: path data on a 100-unit square (cv:path), or this app icon on older apps
+local ICON = {
+    { "M50 6L88.1 28L88.1 72L50 94L11.9 72L11.9 28Z", false, nil, 8.5 },
+    { "M50 24L72.5 63L27.5 63Z", false, nil, 6.5 },
+    { "M50 24L11.9 28M50 24L50 6M50 24L88.1 28M72.5 63L88.1 28M72.5 63L88.1 72M72.5 63L50 94M27.5 63L50 94M27.5 63L11.9 72M27.5 63L11.9 28", false, nil, 6.5 },
+    icon = "graphic_eq",
+}
+
 local MAX_LOG = 12
 local MAX_FAVS = 8
 local ANIM_MS = 650
@@ -170,7 +178,39 @@ end
 ---------------------------------------------------------------------------------------------
 -- Drawing
 
--- A die's outline as a filled polygon (a fan of triangles).
+-- Dice as path data on a 100-unit square (cv:path): the body in the die's colour (outlined in
+-- it too, for round corners), lit and shaded faces and edges over it. Other sizes are d20s.
+local DIE_D = {
+    [4] = {
+        { "M50 6L93 80L7 80Z", nil, nil, 8 },
+        { "M50 6L93 80L50 80Z", { 0, 0, 0, 38 }, false },
+    },
+    [6] = {
+        { "M29 11H71C80.9 11 89 19.1 89 29V71C89 80.9 80.9 89 71 89H29C19.1 89 11 80.9 11 71V29C11 19.1 19.1 11 29 11Z", nil, false },
+    },
+    [8] = {
+        { "M50 4L95 50L50 96L5 50Z", nil, nil, 6 },
+        { "M50 4L95 50L5 50Z", { 255, 255, 255, 48 }, false },
+        { "M5 50L95 50L50 96Z", { 0, 0, 0, 38 }, false },
+    },
+    [10] = {
+        { "M50 3L93 44L50 97L7 44Z", nil, nil, 6 },
+        { "M50 3L78 54L50 70L22 54Z", { 255, 255, 255, 48 }, false },
+        { "M22 54L7 44M78 54L93 44M50 70L50 97", false, { 0, 0, 0, 89 }, 2.5 },
+    },
+    [12] = {
+        { "M50 3L77.6 12L94.7 35.5L94.7 64.5L77.6 88L50 97L22.4 88L5.3 64.5L5.3 35.5L22.4 12Z", nil, nil, 6 },
+        { "M50 19L79.5 40.4L68.2 75.1L31.8 75.1L20.5 40.4Z", { 255, 255, 255, 48 }, false },
+        { "M50 19L50 3M79.5 40.4L94.7 35.5M68.2 75.1L77.6 88M31.8 75.1L22.4 88M20.5 40.4L5.3 35.5", false, { 0, 0, 0, 89 }, 2.5 },
+    },
+    [20] = {
+        { "M50 3L90.7 26.5L90.7 73.5L50 97L9.3 73.5L9.3 26.5Z", nil, nil, 6 },
+        { "M50 13L82 68.5L18 68.5Z", { 255, 255, 255, 48 }, false },
+        { "M50 13L9.3 26.5M50 13L50 3M50 13L90.7 26.5M82 68.5L90.7 26.5M82 68.5L90.7 73.5M82 68.5L50 97M18 68.5L50 97M18 68.5L9.3 73.5M18 68.5L9.3 26.5", false, { 0, 0, 0, 89 }, 2.5 },
+    },
+}
+
+-- Older apps: a die's outline as a filled polygon (a fan of triangles).
 local function poly(cv, cx, cy, r, n, rot, col)
     local px, py
     for i = 0, n do
@@ -182,6 +222,11 @@ local function poly(cv, cx, cy, r, n, rot, col)
 end
 
 local function die_shape(cv, sides, cx, cy, r, col)
+    if cv.path then
+        local size = r * 2.2
+        cv:path(DIE_D[sides == 100 and 6 or sides] or DIE_D[20], cx - size * 0.5, cy - size * 0.5, size, col, col, 0)
+        return
+    end
     if sides == 4 then
         poly(cv, cx, cy + r * 0.15, r * 1.1, 3, -90, col)
     elseif sides == 6 or sides == 100 then
@@ -311,7 +356,7 @@ local function draw_parts(cv, parts, x, y, w, size, tumble, seed)
                 if tumble then val = (U.hash(seed .. ":" .. pi .. ":" .. vi) % p.s) + 1 end
                 local top = not tumble and val == p.s and not dropped
                 local one = not tumble and val == 1 and not dropped and p.s >= 6
-                local col = dropped and K.well or (top and "accent" or (one and U.alpha({ 230, 72, 72 }, 60) or K.panel))
+                local col = dropped and K.well or (top and "accent" or (one and U.mix(K.panel, { 230, 72, 72 }, 0.24) or K.panel))
                 die_shape(cv, p.s, cx + ch * 0.5, cy + ch * 0.5, ch * 0.48, col)
                 local label = tostring(val)
                 local _, th = cv:measure(label, "mini")
@@ -452,7 +497,7 @@ function on_ui(ui, w, h)
     local n = #net.peers()
     local sub = n > 1 and ("Table rolls are made by " .. U.name(net.host_id()) .. ", so nobody can fake theirs")
         or "Roll for the table, or privately for yourself"
-    K.header(ui, "graphic_eq", "Dice Tray", sub)
+    K.header(ui, ICON, "Dice Tray", sub)
     ui.spacer(4)
     draw_builder(ui, w)
     ui.spacer(8)

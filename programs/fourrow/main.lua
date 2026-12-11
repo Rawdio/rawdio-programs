@@ -1,12 +1,23 @@
--- Four in a Row: drop discs, get four in a line. Two players, everyone else watches.
+-- Four in a Row: drop discs, get four in a line.
 --
--- Take a seat to play; if nobody takes the other one, play the computer. A move names the
--- move number it follows, so a doubled tap or a move out of turn is refused everywhere.
--- The score of the session is kept until someone resets it.
+-- Take a seat to play; if nobody takes the other one, play the computer. When a game is
+-- going, start your own at another table: several games run at once, and anyone can watch
+-- any of them. A move names the move number it follows, so a doubled tap or a move out of
+-- turn is refused everywhere. Each table keeps its score until someone resets it.
 
 local U = require("lib.util")
 local K = require("lib.kit")
 local S = require("lib.shared")
+local Tables = require("lib.tables")
+
+-- the header's icon: path data on a 100-unit square (cv:path), or this app icon on older apps
+local ICON = {
+    { "M30 82C30 88.6 24.6 94 18 94C11.4 94 6 88.6 6 82C6 75.4 11.4 70 18 70C24.6 70 30 75.4 30 82Z", nil, false },
+    { "M51 61C51 67.6 45.6 73 39 73C32.4 73 27 67.6 27 61C27 54.4 32.4 49 39 49C45.6 49 51 54.4 51 61Z", nil, false },
+    { "M73 39C73 45.6 67.6 51 61 51C54.4 51 49 45.6 49 39C49 32.4 54.4 27 61 27C67.6 27 73 32.4 73 39Z", nil, false },
+    { "M94 18C94 24.6 88.6 30 82 30C75.4 30 70 24.6 70 18C70 11.4 75.4 6 82 6C88.6 6 94 11.4 94 18Z", nil, false },
+    icon = "group",
+}
 
 local COLS, ROWS = 7, 6
 local CPU = -1
@@ -116,7 +127,7 @@ local function apply(doc, op, from)
         if not c or op.n ~= doc.moves or doc.winner ~= 0 then return false end
         local who = doc.seats[doc.turn]
         -- the player whose turn it is; for the computer, its host
-        if who ~= from and not (who == CPU and op.cpu == true) then return false end
+        if who ~= from and not (who == CPU and op.cpu == true and hosts_seen[from]) then return false end
         local r = landing(doc.board, c)
         if not r then return false end
         doc.board = put(doc.board, r, c, doc.turn)
@@ -134,8 +145,9 @@ local function apply(doc, op, from)
         end
         return true
     elseif k == "again" then
-        if doc.winner == 0 and doc.moves > 0 and not seat_of(doc, from) then return false end
         if doc.moves == 0 then return false end
+        -- the players start again; anyone, when nobody sits there
+        if not seat_of(doc, from) and (doc.winner == 0 or doc.seats[1] > 0 or doc.seats[2] > 0) then return false end
         new_round(doc)
         return true
     elseif k == "zero" then
@@ -178,7 +190,15 @@ local function check(d)
     return out
 end
 
-S.setup({ empty = new_doc, apply = apply, check = check })
+local T = Tables.wrap({ new = new_doc, apply = apply, check = check, max = 6 })
+S.setup({ empty = T.new_doc, apply = T.apply, check = T.check })
+
+-- The table in view, and a game op on it.
+local function D() return T.view(S.doc) end
+local function op(o)
+    o.t = D().id
+    return S.op(o)
+end
 
 ---------------------------------------------------------------------------------------------
 -- The computer: win, block, don't hand over a win, prefer the middle; a little random.
@@ -243,8 +263,13 @@ local function sfx_win(mine)
     end
 end
 
+local seen_table = nil
+
 local function watch()
-    local d = S.doc
+    local d = D()
+    if d.id ~= seen_table then
+        seen_table, seen_moves, seen_winner, anim = d.id, d.moves, d.winner, nil
+    end
     if d.moves ~= seen_moves then
         if d.moves == seen_moves + 1 and d.last then
             anim = { r = d.last[1], c = d.last[2], p = at(d.board, d.last[1], d.last[2]), t0 = clock_s }
@@ -275,7 +300,7 @@ local function player_name(id)
 end
 
 local function draw_seat(cv, inp, s, x, y, w, h)
-    local d = S.doc
+    local d = D()
     local id = d.seats[s]
     local turn = d.winner == 0 and d.turn == s and id ~= 0
     local won = d.winner == s
@@ -292,15 +317,15 @@ local function draw_seat(cv, inp, s, x, y, w, h)
     local mine = seat_of(d, net.me())
     if id == 0 and not mine then
         local _, sit = K.pill(cv, inp, "Sit here", x + w - 50, y + h * 0.5 - 15, 30, { primary = true, align_right = true })
-        if sit then S.op({ k = "sit", s = s }) end
+        if sit then op({ k = "sit", s = s }) end
     elseif id == 0 and mine then
         local _, cpu = K.pill(cv, inp, "Play the computer", x + w - 50, y + h * 0.5 - 15, 30, { align_right = true })
-        if cpu then S.op({ k = "cpu" }) end
+        if cpu then op({ k = "cpu" }) end
     end
 end
 
 local function draw_board(ui, cv, inp, bx, by, cell, now_s)
-    local d = S.doc
+    local d = D()
     local bw, bh = cell * COLS, cell * ROWS
     local frame = K.dark and { 38, 64, 140 } or { 52, 98, 210 }
     local hole = K.dark and U.mix(K.T.app_bg, { 0, 0, 0 }, 0.2) or { 236, 240, 248 }
@@ -356,7 +381,7 @@ local function draw_board(ui, cv, inp, bx, by, cell, now_s)
     end
 
     if my_turn and inp.mouse_clicked and hc and landing(d.board, hc) and not falling then
-        S.op({ k = "drop", c = hc, n = d.moves })
+        op({ k = "drop", c = hc, n = d.moves })
     end
 end
 
@@ -368,23 +393,36 @@ function on_init(ctx)
     math.randomseed(net.server_time() ~ (net.me() << 16))
     hosts_seen[net.host_id()] = true
     S.on_init(ctx)
-    seen_moves = S.doc.moves
-    seen_winner = S.doc.winner
     local has_demo, demo = pcall(require, "lib.demo")
     if has_demo and type(demo) == "table" then demo.install(S, U) end
 end
 
 function on_peer_join(peer) U.remember_name(peer) end
 function on_snapshot(payload, rev) S.on_snapshot(payload, rev) end
+-- Whether id is in the program now.
+local function present(id)
+    for _, p in ipairs(net.peers()) do if p == id then return true end end
+    return false
+end
+
 function on_host_change(new_host)
     hosts_seen[new_host] = true
     S.on_host_change()
+    -- players who left with the old host: the new host frees their seats
+    if net.is_host() then
+        for _, g in ipairs(S.doc.tables) do
+            for seat = 1, 2 do
+                local id = g.seats[seat]
+                if id > 0 and not present(id) then S.op({ k = "free", id = id }) end
+            end
+        end
+    end
 end
 function on_net(sender, msg) S.on_net(sender, msg) end
 
 function on_peer_leave(id)
     -- the host frees a seat whose player left mid-game
-    if net.is_host() and seat_of(S.doc, id) then
+    if net.is_host() and T.seat(S.doc, id) then
         S.op({ k = "free", id = id })
     end
 end
@@ -399,14 +437,23 @@ function on_tick(dt)
             table.remove(tones, i)
         end
     end
-    -- the computer's move, from the host, after a short think
-    local d = S.doc
-    if net.is_host() and d.winner == 0 and d.seats[d.turn] == CPU then
+    -- the computer's moves, from the host, after a short think (every table where it plays)
+    local waiting = false
+    if net.is_host() then
+        for _, d in ipairs(S.doc.tables) do
+            if d.winner == 0 and d.seats[d.turn] == CPU and d.seats[3 - d.turn] > 0 then waiting = true end
+        end
+    end
+    if waiting then
         cpu_wait = cpu_wait + dt
         if cpu_wait >= 0.7 then
             cpu_wait = 0
-            local c = cpu_move(d.board, d.turn)
-            if c then S.op({ k = "drop", c = c, n = d.moves, cpu = true }) end
+            for _, d in ipairs(S.doc.tables) do
+                if d.winner == 0 and d.seats[d.turn] == CPU and d.seats[3 - d.turn] > 0 then
+                    local c = cpu_move(d.board, d.turn)
+                    if c then S.op({ k = "drop", c = c, n = d.moves, cpu = true, t = d.id }) end
+                end
+            end
         end
     else
         cpu_wait = 0
@@ -417,7 +464,7 @@ end
 
 function on_ui(ui, w, h)
     K.begin_frame(ui)
-    local d = S.doc
+    local d = D()
     local now_s = clock_s
     local mine = seat_of(d, net.me())
     local status
@@ -427,23 +474,26 @@ function on_ui(ui, w, h)
         status = (d.seats[d.winner] == net.me() and "You win!" or (player_name(d.seats[d.winner]) .. " wins"))
     elseif d.seats[1] == 0 or d.seats[2] == 0 then
         status = mine and "Waiting for someone to sit, or play the computer" or "Take a seat to play"
+    elseif not mine and not T.seat(S.doc, net.me()) then
+        status = "Watching · " .. (d.seats[d.turn] == CPU and "the computer" or player_name(d.seats[d.turn])) .. " to play"
     else
         status = d.seats[d.turn] == net.me() and "Your turn: tap a column" or (player_name(d.seats[d.turn]) .. " is thinking…")
     end
-    K.header(ui, "group", "Four in a Row", status, function(cv, inp, rx)
+    K.header(ui, ICON, "Four in a Row", status, function(cv, inp, rx)
         local x = rx
         if mine then
             local bw, st = K.pill(cv, inp, "Leave seat", x, 16, 34, { align_right = true })
-            if st then S.op({ k = "stand" }) end
+            if st then op({ k = "stand" }) end
             x = x - bw - 8
         end
         if d.winner ~= 0 and (mine or d.seats[1] <= 0 or d.seats[2] <= 0) then
             local bw, again = K.pill(cv, inp, "Play again", x, 16, 34, { primary = true, align_right = true })
-            if again then S.op({ k = "again" }) end
+            if again then op({ k = "again" }) end
             x = x - bw - 8
         end
         return x
     end)
+    T.strip(ui, S.doc, player_name, S)
 
     local W = ui.viewport().w
     local wide = W >= 700
@@ -459,8 +509,8 @@ function on_ui(ui, w, h)
         local sx = W - side
         draw_seat(cv, inp, 1, sx, cell + 10, side, seat_h)
         draw_seat(cv, inp, 2, sx, cell + 10 + seat_h + 12, side, seat_h)
-        local n = #net.peers()
-        local watching = n - (d.seats[1] > 0 and 1 or 0) - (d.seats[2] > 0 and 1 or 0)
+        local watching = 0
+        for _, p in ipairs(net.peers()) do if not T.seat(S.doc, p) then watching = watching + 1 end end
         cv:text(sx, cell + 10 + 2 * (seat_h + 12) + 6, watching > 0 and (U.plural(watching, "person", "people") .. " watching") or "",
             "mini", "dim")
         cv:done()
@@ -477,14 +527,14 @@ function on_ui(ui, w, h)
     if mine and (d.score[1] > 0 or d.score[2] > 0) then
         local cv, inp = K.block(ui, 40)
         local _, z = K.pill(cv, inp, "Reset score", 0, 4, 30, {})
-        if z then S.op({ k = "zero" }) end
+        if z then op({ k = "zero" }) end
         cv:done()
     end
 end
 
 function on_bar(ui, w, h)
     K.begin_frame(ui)
-    local d = S.doc
+    local d = T.seat(S.doc, net.me()) or D()
     local cv = ui.canvas(h, { bare = true })
     local inp = cv:input()
     cv:circle(14, h * 0.5, 8, disc_color(1))

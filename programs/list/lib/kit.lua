@@ -42,13 +42,20 @@ function K.block(ui, h)
     return cv, cv:input()
 end
 
--- The page header: an icon tile, a title and a line under it. right(cv, inp, x_right) may
--- draw controls on the right and returns the x they start at.
+-- The page header: an icon tile, a title and a line under it. icon is an app icon's name, or
+-- cv:path layers in the tile's colour with .icon naming the app icon older apps draw instead.
+-- right(cv, inp, x_right) may draw controls on the right and returns the x they start at.
 function K.header(ui, icon, title, sub, right, tint)
     local cv, inp = K.block(ui, 64)
     local tile = tint or K.T.accent
     cv:rect(0, 8, 48, 48, U.alpha(tile, 46), 14)
-    cv:icon(icon, 12, 20, 24, tile)
+    if type(icon) ~= "table" then
+        cv:icon(icon, 12, 20, 24, tile)
+    elseif cv.path then
+        cv:path(icon, 12, 20, 24, tile, tile, 0)
+    else
+        cv:icon(icon.icon or "more", 12, 20, 24, tile)
+    end
     local rx = inp.w
     if right then rx = right(cv, inp, inp.w) or inp.w end
     local tw = math.max(40, rx - 64 - 12)

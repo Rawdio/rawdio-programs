@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rawdio Programs</title>
-<meta name="description" content="Programs you can add to your Rawdio community: a shared jukebox, games and more.">
+<meta name="description" content="Programs you can add to your Rawdio community: a shared jukebox, chess, quizzes, dice and more.">
 <link rel="icon" href="logo.png">
 <style>
   :root {
@@ -70,11 +70,33 @@
 
   h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--faint); margin: 40px 0 14px; }
 
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+  .chip {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; font-weight: 500;
+  }
+  .chip:hover { background: var(--panel-2); color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip .n { margin-left: 6px; opacity: 0.7; font-weight: 500; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+    padding: 2px 10px; font-size: 12px; font-weight: 500;
+  }
+  .tag:hover { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; }
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
   }
+  .shot {
+    display: block; margin: -22px -22px 0; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden;
+    background: #24252b; aspect-ratio: 960 / 592; border-bottom: 1px solid var(--line);
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .shot[hidden] { display: none; }
+  .shot:hover img { opacity: 0.92; }
   .card-head { display: flex; gap: 14px; align-items: flex-start; }
   .icon {
     flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
@@ -142,6 +164,7 @@
 
   <main>
     <h2>Programs</h2>
+    <div class="filters" id="filters" role="toolbar" aria-label="Filter programs by type"></div>
     <div class="grid" id="programs"><p class="desc">Loading…</p></div>
 
     <div class="note">
@@ -158,11 +181,13 @@
 
 <template id="card">
   <article class="card">
+    <a class="shot" target="_blank" rel="noopener" hidden><img alt="" loading="lazy" decoding="async"></a>
     <div class="card-head">
       <div class="icon"></div>
       <div>
         <h3></h3>
         <div class="meta"></div>
+        <div class="tags"></div>
       </div>
     </div>
     <p class="desc"></p>
@@ -211,6 +236,30 @@
       svg: '<rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8" cy="9" r="1.5" /><circle cx="12" cy="13" r="1.5" /><circle cx="16" cy="17" r="1.5" /><circle cx="16" cy="9" r="1.5" />' },
     list: { bg: "linear-gradient(135deg,#22c55e,#0d9488)",
       svg: '<path d="M4 6l1.5 1.5L8 5" /><path d="M4 12l1.5 1.5L8 11" /><line x1="11" y1="6.5" x2="20" y2="6.5" /><line x1="11" y1="12.5" x2="20" y2="12.5" /><line x1="11" y1="18.5" x2="20" y2="18.5" />' },
+    chess: { bg: "linear-gradient(135deg,#a16207,#78350f)",
+      svg: '<g transform="scale(.24)"><path d="M33 81C32 70 36 63 43.5 57.5C38 59.5 31 61 26.5 59.5C21.5 58 19 54 21.5 49.5C25 43 30.5 36.5 35.5 31C39 27 42 21 44.5 14.5L52 22C65 25 75.5 37 76 53C76.5 65 72.5 73 70 81Z" fill="currentColor" stroke="none"/><path d="M26.5 84H73.5C75.4 84 77 85.6 77 87.5V89.5C77 91.4 75.4 93 73.5 93H26.5C24.6 93 23 91.4 23 89.5V87.5C23 85.6 24.6 84 26.5 84Z" fill="currentColor" stroke="none"/></g>' },
+    reversi: { bg: "linear-gradient(135deg,#16a34a,#065f46)",
+      svg: '<g transform="scale(.24)"><path d="M60 62C60 75.3 49.3 86 36 86C22.7 86 12 75.3 12 62C12 48.7 22.7 38 36 38C49.3 38 60 48.7 60 62Z" fill="currentColor" stroke="none"/><path d="M87 38C87 50.7 76.7 61 64 61C51.3 61 41 50.7 41 38C41 25.3 51.3 15 64 15C76.7 15 87 25.3 87 38Z" stroke-width="8.5"/></g>' },
+    mines: { bg: "linear-gradient(135deg,#64748b,#1e293b)",
+      svg: '<g transform="scale(.24)"><path d="M91 54L9 54M79 83L21 25M50 95L50 13M21 83L79 25" stroke-width="8"/><path d="M77 54C77 68.9 64.9 81 50 81C35.1 81 23 68.9 23 54C23 39.1 35.1 27 50 27C64.9 27 77 39.1 77 54Z" fill="currentColor" stroke="none"/></g>' },
+    quiz: { bg: "linear-gradient(135deg,#a855f7,#6366f1)",
+      svg: '<g transform="scale(.24)"><path d="M92 50C92 73.2 73.2 92 50 92C26.8 92 8 73.2 8 50C8 26.8 26.8 8 50 8C73.2 8 92 26.8 92 50Z" stroke-width="8.5"/><path d="M37 38C37 24 63 22 63 38C63 49 50 50 50 62" stroke-width="9.5"/><path d="M56.5 76C56.5 79.6 53.6 82.5 50 82.5C46.4 82.5 43.5 79.6 43.5 76C43.5 72.4 46.4 69.5 50 69.5C53.6 69.5 56.5 72.4 56.5 76Z" fill="currentColor" stroke="none"/></g>' },
+    buzzer: { bg: "linear-gradient(135deg,#ef4444,#be123c)",
+      svg: '<g transform="scale(.24)"><path d="M19 66H81C84.9 66 88 69.1 88 73V77C88 80.9 84.9 84 81 84H19C15.1 84 12 80.9 12 77V73C12 69.1 15.1 66 19 66Z" fill="currentColor" stroke="none"/><path d="M22 58C22 30 78 30 78 58Z" fill="currentColor" stroke="none"/><path d="M50 6L50 17M20 14L27 23M80 14L73 23" stroke-width="7.5"/></g>' },
+    wheel: { bg: "linear-gradient(135deg,#0ea5e9,#2563eb)",
+      svg: '<g transform="scale(.24)"><path d="M87 54C87 74.4 70.4 91 50 91C29.6 91 13 74.4 13 54C13 33.6 29.6 17 50 17C70.4 17 87 33.6 87 54Z" stroke-width="8.5"/><path d="M50 17L50 91M18 35.5L82 72.5M82 35.5L18 72.5" stroke-width="5.5"/><path d="M59 54C59 59 55 63 50 63C45 63 41 59 41 54C41 49 45 45 50 45C55 45 59 49 59 54Z" fill="currentColor" stroke="none"/><path d="M38 2H62L50 20Z" fill="currentColor" stroke="none"/></g>' },
+    estimate: { bg: "linear-gradient(135deg,#3b82f6,#1d4ed8)",
+      svg: '<g transform="scale(.24)"><path d="M12 26L50 14L68 72L30 84Z" stroke-width="7.5"/><path d="M48 22L84 30L72 90L36 82Z" fill="currentColor" stroke="none"/></g>' },
+    schedule: { bg: "linear-gradient(135deg,#06b6d4,#0f766e)",
+      svg: '<g transform="scale(.24)"><path d="M26 20H74C80.6 20 86 25.4 86 32V76C86 82.6 80.6 88 74 88H26C19.4 88 14 82.6 14 76V32C14 25.4 19.4 20 26 20Z" stroke-width="8.5"/><path d="M24 20H76C81.5 20 86 24.5 86 30V32C86 37.5 81.5 42 76 42H24C18.5 42 14 37.5 14 32V30C14 24.5 18.5 20 24 20Z" fill="currentColor" stroke="none"/><path d="M33 10L33 24M67 10L67 24" stroke-width="8.5"/><path d="M29 54H37C38.7 54 40 55.3 40 57V63C40 64.7 38.7 66 37 66H29C27.3 66 26 64.7 26 63V57C26 55.3 27.3 54 29 54Z" fill="currentColor" stroke="none"/><path d="M46 54H54C55.7 54 57 55.3 57 57V63C57 64.7 55.7 66 54 66H46C44.3 66 43 64.7 43 63V57C43 55.3 44.3 54 46 54Z" fill="currentColor" stroke="none"/><path d="M63 54H71C72.7 54 74 55.3 74 57V63C74 64.7 72.7 66 71 66H63C61.3 66 60 64.7 60 63V57C60 55.3 61.3 54 63 54Z" fill="currentColor" stroke="none"/><path d="M29 71H37C38.7 71 40 72.3 40 74V80C40 81.7 38.7 83 37 83H29C27.3 83 26 81.7 26 80V74C26 72.3 27.3 71 29 71Z" fill="currentColor" stroke="none"/></g>' },
+    initiative: { bg: "linear-gradient(135deg,#dc2626,#7f1d1d)",
+      svg: '<g transform="scale(.24)"><path d="M17 16H55C58.9 16 62 19.1 62 23V23C62 26.9 58.9 30 55 30H17C13.1 30 10 26.9 10 23V23C10 19.1 13.1 16 17 16Z" fill="currentColor" stroke="none"/><path d="M17 43H43C46.9 43 50 46.1 50 50V50C50 53.9 46.9 57 43 57H17C13.1 57 10 53.9 10 50V50C10 46.1 13.1 43 17 43Z" fill="currentColor" stroke="none"/><path d="M17 70H31C34.9 70 38 73.1 38 77V77C38 80.9 34.9 84 31 84H17C13.1 84 10 80.9 10 77V77C10 73.1 13.1 70 17 70Z" fill="currentColor" stroke="none"/><path d="M78 16V82" stroke-width="8"/><path d="M66 70L78 83L90 70" stroke-width="8"/></g>' },
+    bricklight: { bg: "linear-gradient(135deg,#d946ef,#7c3aed)",
+      svg: '<rect x="3" y="4" width="8" height="4" rx="1" /><rect x="13" y="4" width="8" height="4" rx="1" /><rect x="8" y="10" width="8" height="4" rx="1" /><circle cx="12" cy="17" r="1.3" /><line x1="7" y1="21" x2="17" y2="21" />' },
+    score: { bg: "linear-gradient(135deg,#f59e0b,#b45309)",
+      svg: '<path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4" /><path d="M16 6h3a3 3 0 0 1-3 4" /><line x1="12" y1="13" x2="12" y2="17" /><path d="M8 20h8l-1-3H9z" />' },
+    soundboard: { bg: "linear-gradient(135deg,#f43f5e,#f59e0b)",
+      svg: '<path d="M4 10v4h4l5 4V6L8 10z" /><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a8 8 0 0 1 0 11" />' },
     _: { bg: "linear-gradient(135deg,#64748b,#334155)",
       svg: '<rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 9h6v6H9z" />' }
   };
@@ -255,10 +304,30 @@
     icon.style.background = ic.bg;
     icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic.svg + "</svg>";
 
+    if (p.screenshot) {
+      var shot = t.querySelector(".shot");
+      shot.hidden = false;
+      shot.href = p.screenshot;
+      shot.title = "Screenshot of " + p.name;
+      var img = shot.querySelector("img");
+      img.src = p.screenshot;
+      img.alt = p.name + " running in Rawdio";
+    }
+
     t.querySelector("h3").textContent = p.name;
     t.querySelector(".meta").textContent =
       "v" + latest.version + " · by " + (p.author || "unknown") + " · up to " + p.max_peers + " people · " + kb(latest.size);
     t.querySelector(".desc").textContent = p.description;
+
+    var tags = t.querySelector(".tags");
+    (p.categories || []).forEach(function (id) {
+      if (!catName[id]) return;
+      var b = el("button", "tag", catName[id]);
+      b.type = "button";
+      b.title = "Show " + catName[id];
+      b.addEventListener("click", function () { choose(id); window.scrollTo({ top: document.getElementById("filters").offsetTop - 16, behavior: "smooth" }); });
+      tags.appendChild(b);
+    });
 
     var caps = t.querySelector(".caps");
     p.capabilities.forEach(function (c) {
@@ -302,12 +371,60 @@
     return t;
   }
 
+  // Filters: one chip per category (programs.json "categories"), the pick kept in the URL
+  // (#games) so a filtered list can be shared.
+  var catName = {};
+  var all = [];
+  var current = "";
+
+  function wanted() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ""));
+    return catName[h] ? h : "";
+  }
+
+  function show() {
+    var grid = document.getElementById("programs");
+    grid.textContent = "";
+    all.forEach(function (p) {
+      if (!current || (p.categories || []).indexOf(current) >= 0) grid.appendChild(render(p));
+    });
+    var chips = document.querySelectorAll("#filters .chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute("aria-pressed", chips[i].dataset.id === current ? "true" : "false");
+    }
+  }
+
+  function choose(id) {
+    current = id;
+    var url = location.pathname + location.search + (id ? "#" + id : "");
+    if (history.replaceState) history.replaceState(null, "", url); else location.hash = id;
+    show();
+  }
+
+  function chip(id, name, n) {
+    var b = el("button", "chip", name);
+    b.type = "button";
+    b.dataset.id = id;
+    b.appendChild(el("span", "n", String(n)));
+    b.addEventListener("click", function () { choose(id); });
+    return b;
+  }
+
+  window.addEventListener("hashchange", function () { current = wanted(); show(); });
+
   fetch("programs.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (cat) {
-      var grid = document.getElementById("programs");
-      grid.textContent = "";
-      cat.programs.forEach(function (p) { grid.appendChild(render(p)); });
+      all = cat.programs.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+      var bar = document.getElementById("filters");
+      bar.appendChild(chip("", "All", all.length));
+      (cat.categories || []).forEach(function (c) {
+        catName[c.id] = c.name;
+        var n = all.filter(function (p) { return (p.categories || []).indexOf(c.id) >= 0; }).length;
+        bar.appendChild(chip(c.id, c.name, n));
+      });
+      current = wanted();
+      show();
     })
     .catch(function () {
       var grid = document.getElementById("programs");
