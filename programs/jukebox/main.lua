@@ -11,6 +11,7 @@ local K = require("lib.kit")
 local sub = require("lib.subsonic")
 local links = require("lib.links")
 local bar = require("lib.player_bar")
+local U = require("lib.util")
 
 local views = {
     groups = require("lib.views.groups"),
@@ -68,7 +69,47 @@ local function sync_player()
     player:sync_to(st.pos_ms, st.ts_ms, st.playing)
 end
 
-A.on_state = sync_player
+---------------------------------------------------------------------------------------------
+-- The phone's lock screen (media.now_playing; apps before it have none)
+
+local function update_now_playing()
+    if not media.now_playing then return end
+    local t = A.state.now
+    if not t then
+        media.now_playing(nil)
+        return
+    end
+    media.now_playing({
+        title = t.ti or "",
+        artist = (t.ar and t.ar ~= "") and t.ar or (t.url and U.host_of(t.url)) or "",
+        album = t.al or "",
+        player = player,
+        can_next = #A.state.queue > 0,
+        can_prev = true,
+    })
+end
+
+local function sync_player_and_card()
+    sync_player()
+    update_now_playing()
+end
+
+A.on_state = sync_player_and_card
+
+-- The lock screen's buttons: what the player bar's do, for the whole group.
+function on_media_command(cmd, pos_ms)
+    local st = A.state
+    if cmd == "play" or cmd == "pause" then
+        if st.now and st.playing ~= (cmd == "play") then A.send({ op = "toggle" }) end
+    elseif cmd == "next" then
+        A.send({ op = "next" })
+    elseif cmd == "prev" then
+        A.send({ op = "prev" })
+    elseif cmd == "seek" and st.now then
+        A.seek_pending = { pos_ms = pos_ms, at_ms = A.now_ms(), seq = st.seq }
+        A.send({ op = "seek", pos_ms = pos_ms })
+    end
+end
 
 ---------------------------------------------------------------------------------------------
 -- Lifecycle callbacks
@@ -214,6 +255,7 @@ function on_tick(dt)
         ended_gid = st.gid
         A.send({ op = "next" })
     end
+    update_now_playing()
 end
 
 function on_ui(ui, w, h)

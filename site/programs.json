@@ -356,7 +356,7 @@
       "name": "Community Jukebox",
       "author": "Rawdio",
       "description": "Listen to music together. Start a listening group from your own Subsonic server (Navidrome, Airsonic, Gonic, Funkwhale, ...), a direct HTTPS audio link or a Radio Garden station, and everyone who joins hears the same song at the same moment.",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "capabilities": [
         "media",
         "http",
@@ -372,6 +372,12 @@
       ],
       "screenshot": "shots/jukebox.webp",
       "versions": [
+        {
+          "version": "3.2.0",
+          "file": "bundles/jukebox-3.2.0.rprog",
+          "sha256": "d78ea38618f89b45637d0f1025aa76f3a93a641e391dc66883526433a74232d8",
+          "size": 54124
+        },
         {
           "version": "3.1.0",
           "file": "bundles/jukebox-3.1.0.rprog",
