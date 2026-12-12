@@ -480,6 +480,14 @@ function on_init(ctx)
     if has_demo and type(demo) == "table" then demo.install(S, U, set_tz) end
 end
 
+-- Opened again after the app suspended it (another program was opened): everything here is
+-- where it was; what this member made meanwhile is offered to the new session.
+function on_resume(ctx)
+    S.on_resume(ctx)
+end
+
+function on_suspend() S.flush_save() end
+
 function on_peer_join(peer) U.remember_name(peer) end
 function on_snapshot(payload, rev) S.on_snapshot(payload, rev) end
 function on_host_change() S.on_host_change() end

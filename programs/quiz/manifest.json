@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "app.rawdio.quiz",
   "name": "Quiz Blitz",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Rawdio",
   "entry": "main.lua",
   "capabilities": ["audio", "storage"],

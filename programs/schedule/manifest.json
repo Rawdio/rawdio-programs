@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "app.rawdio.schedule",
   "name": "Find a Time",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Rawdio",
   "entry": "main.lua",
   "capabilities": ["storage"],

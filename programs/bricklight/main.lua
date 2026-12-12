@@ -1247,6 +1247,22 @@ function on_init(ctx)
     end
 end
 
+-- Opened again after the app suspended it (another program was opened): the game is where it
+-- was, paused; the board's session is new.
+function on_resume(ctx)
+    S.on_resume(ctx)
+end
+
+-- Another program became the current one, or the app is about to suspend this one: pause.
+function on_background()
+    if G and mode == "play" then G.paused = true end
+end
+
+function on_suspend()
+    if G and mode == "play" then G.paused = true end
+    S.flush_save()
+end
+
 function on_peer_join(peer) U.remember_name(peer) end
 function on_snapshot(payload, rev) S.on_snapshot(payload, rev) end
 function on_host_change() S.on_host_change() end

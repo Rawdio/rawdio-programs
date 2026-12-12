@@ -457,6 +457,15 @@ function on_init(ctx)
     seen_top = S.doc.log[1] and S.doc.log[1].id
 end
 
+-- Opened again after the app suspended it (another program was opened): everything here is
+-- where it was; what this member made meanwhile is offered to the new session.
+function on_resume(ctx)
+    hosts_seen[net.host_id()] = true
+    S.on_resume(ctx)
+end
+
+function on_suspend() S.flush_save() end
+
 function on_peer_join(peer) U.remember_name(peer) end
 function on_snapshot(payload, rev) S.on_snapshot(payload, rev) end
 

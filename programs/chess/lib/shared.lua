@@ -19,8 +19,8 @@
 --   on_change()                  optional: the document changed
 --   store_key                    optional: where to keep it ("storage" capability)
 --
--- Call S.on_init / S.on_snapshot / S.on_net / S.tick / S.on_host_change from the program's
--- callbacks, S.op(op) to edit, and read S.doc (never change it directly).
+-- Call S.on_init / S.on_resume / S.on_snapshot / S.on_net / S.tick / S.on_host_change from the
+-- program's callbacks, S.op(op) to edit, and read S.doc (never change it directly).
 --
 -- S.send(msg[, peer]) also queues plain messages, sent as the program's send budget allows.
 
@@ -199,6 +199,16 @@ function S.on_init(ctx)
         rebuild()
         if not net.is_host() then maybe_offer() end
     end
+end
+
+-- A new session after the app suspended the program (on_resume): what this member held is
+-- kept as its saved copy and offered like one, so nothing made before the suspend is lost.
+function S.on_resume(ctx)
+    base = copy(S.doc)
+    log, acks, outbox = {}, {}, {}
+    offered, dirty, commit_wait = false, false, 0
+    save_now()
+    S.on_init(ctx)
 end
 
 function S.on_snapshot(payload, rev)
