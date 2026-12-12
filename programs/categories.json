@@ -1,7 +1,7 @@
 {
   "comment": "The install page's filters, in this order. Every program is in at least one category; a program may be in several.",
   "categories": [
-    { "id": "games", "name": "Games", "programs": ["chess", "reversi", "fourrow", "mines", "bricklight", "pong"] },
+    { "id": "games", "name": "Games", "programs": ["chess", "reversi", "fourrow", "mines", "bricklight", "skyhop", "pong"] },
     { "id": "party", "name": "Party & quiz", "programs": ["quiz", "buzzer", "wheel", "pixels", "soundboard"] },
     { "id": "tabletop", "name": "Tabletop", "programs": ["dice", "initiative", "score"] },
     { "id": "music", "name": "Music & sound", "programs": ["jukebox", "beats", "soundboard"] },

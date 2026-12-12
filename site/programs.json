@@ -702,6 +702,34 @@
       ]
     },
     {
+      "slug": "skyhop",
+      "id": "app.rawdio.skyhop",
+      "name": "Skyhop",
+      "author": "Rawdio",
+      "description": "Bounce up through the sky. Pip bounces by itself whenever it lands; steer it from one platform to the next and climb as high as you can, from a meadow at dawn through golden hour, dusk and night to the aurora and the starfield. Everyone plays their own game; the community's best climbs stay on a shared board, and each one is a flag in the sky at its height.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio",
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "max_peers": 64,
+      "source": "programs/skyhop",
+      "categories": [
+        "games"
+      ],
+      "screenshot": "shots/skyhop.webp",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/skyhop-1.0.0.rprog",
+          "sha256": "0689224f70766ee46c9f3f9d3a832520a96457c07815c0e1aeb1b97cf4d4ec5e",
+          "size": 26222
+        }
+      ]
+    },
+    {
       "slug": "soundboard",
       "id": "app.rawdio.soundboard",
       "name": "Soundboard",

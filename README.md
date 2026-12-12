@@ -20,6 +20,7 @@
 | [**Four in a Row**](programs/fourrow) | Drop discs and get four in a line. | `audio` |
 | [**Minefield**](programs/mines) | Clear a minefield together: one board for everyone in the program, with each person's last squares ringed in their colour and an end card that says who cleared what. | `audio` |
 | [**Bricklight**](programs/bricklight) | A neon brick breaker. | `audio` `storage` |
+| [**Skyhop**](programs/skyhop) | Bounce up through a sky that changes as you climb. | `audio` `storage` |
 | [**Rawdio Pong**](programs/pong) | Classic two-player paddle tennis inside your community. | `audio` |
 
 ### Party & quiz
