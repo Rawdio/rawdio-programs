@@ -185,6 +185,13 @@ local function apply(doc, op, from)
         if not mine or doc.seats[3 - mine] ~= 0 then return false end
         doc.seats[3 - mine] = CPU
         return true
+    elseif k == "claim" then
+        -- the other player left and did not come back (the page offers it after a while)
+        local s = seat_of(doc, from)
+        if not s or doc.seats[3 - s] <= 0 then return false end
+        doc.seats[3 - s] = 0
+        if doc.winner == 0 and doc.moves > 0 then new_round(doc) end
+        return true
     elseif k == "stand" then
         local s = seat_of(doc, from)
         if not s then return false end
@@ -247,7 +254,10 @@ local function check(d)
     return out
 end
 
-local T = Tables.wrap({ new = new_doc, apply = apply, check = check, max = 6 })
+-- a game going on: a player who leaves it keeps the seat (lib/tables.lua, "Held seats")
+local function in_play(doc) return doc.winner == 0 and doc.seats[1] ~= 0 and doc.seats[2] ~= 0 end
+
+local T = Tables.wrap({ new = new_doc, apply = apply, check = check, max = 6, in_play = in_play })
 S.setup({ empty = T.new_doc, apply = T.apply, check = T.check })
 
 -- The table in view, and a game op on it.
@@ -364,7 +374,8 @@ local function draw_seat(cv, inp, s, x, y, w, h)
     cv:text(x + 52, y + 12, name, "small", id == 0 and "muted" or "text", "left", w - 110)
     local a, b = count(d.board)
     local discs = s == 1 and a or b
-    local sub = won and "Wins!" or (turn and (id == net.me() and "Your turn" or "Their turn") or "")
+    local sub = won and "Wins!" or ((id > 0 and T.away_s(id)) and "Away · seat held")
+        or (turn and (id == net.me() and "Your turn" or "Their turn") or "")
     cv:text(x + 52, y + 33, (id ~= 0 and (discs .. " discs" .. (sub ~= "" and " · " or "")) or "") .. sub, "mini",
         won and "success" or "dim", "left", w - 110)
     cv:text(x + w - 16, y + h * 0.5 - 16, tostring(d.score[s]), "large", "text", "right")
@@ -457,39 +468,30 @@ function on_suspend() S.flush_save() end
 
 function on_peer_join(peer) U.remember_name(peer) end
 function on_snapshot(payload, rev) S.on_snapshot(payload, rev) end
--- Whether id is in the program now.
-local function present(id)
-    for _, p in ipairs(net.peers()) do if p == id then return true end end
-    return false
-end
-
 function on_host_change(new_host)
     hosts_seen[new_host] = true
     S.on_host_change()
-    -- players who left with the old host: the new host frees their seats
-    if net.is_host() then
-        for _, g in ipairs(S.doc.tables) do
-            for s = 1, 2 do
-                local id = g.seats[s]
-                if id > 0 and not present(id) then S.op({ k = "free", id = id }) end
-            end
-        end
-    end
+    -- players who left with the old host: the new host frees their seats, but not in a game
+    -- going on (held until they come back, or their opponent claims it)
+    T.free_absent(S)
 end
 function on_net(sender, msg) S.on_net(sender, msg) end
 
 function on_peer_leave(id)
-    if net.is_host() and T.seat(S.doc, id) then S.op({ k = "free", id = id }) end
+    if T.seat(S.doc, id) then T.free_absent(S) end
 end
 
 function on_tick(dt)
     clock_s = clock_s + dt
+    T.tick(dt, S.doc)
     watch()
     -- the computer, from the host: one table a tick, so a tick stays small
     local due = nil
     if net.is_host() then
         for _, g in ipairs(S.doc.tables) do
-            if not due and g.winner == 0 and g.seats[g.turn] == CPU and g.seats[3 - g.turn] > 0 then due = g end
+            -- not while its player is away: the game waits for them
+            local who = g.seats[3 - g.turn]
+            if not due and g.winner == 0 and g.seats[g.turn] == CPU and who > 0 and T.present(who) then due = g end
         end
     end
     if due then
@@ -526,8 +528,21 @@ function on_ui(ui, w, h)
         status = d.seats[d.turn] == net.me() and "Your turn: tap a dot" or (player_name(d.seats[d.turn]) .. " is thinking…")
         if d.passed then status = player_name(d.seats[3 - d.turn]) .. " had no move · " .. status end
     end
+    local other = mine and d.seats[3 - mine] or 0
+    local gone = other > 0 and T.away_s(other)
+    if gone then
+        local wait = math.ceil(T.HOLD_S - gone)
+        status = player_name(other) .. " stepped away · " ..
+            (wait > 0 and ("seat held for " .. U.fmt_clock(wait)) or "you may free their seat")
+        if wait > 0 then ui.wake_in(1000) end
+    end
     K.header(ui, ICON, "Reversi", status, function(cv, inp, rx)
         local x = rx
+        if gone and gone >= T.HOLD_S then
+            local bw, cl = K.pill(cv, inp, "Free their seat", x, 16, 34, { primary = true, align_right = true })
+            if cl then op({ k = "claim" }) end
+            x = x - bw - 8
+        end
         if mine then
             local bw, st = K.pill(cv, inp, "Leave seat", x, 16, 34, { align_right = true })
             if st then op({ k = "stand" }) end

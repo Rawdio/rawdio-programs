@@ -39,6 +39,7 @@ local commit_wait = 0
 local offered = false  -- this member already offered its saved copy this session
 local outbox = {}      -- { msg, to }
 local save_wait = -1
+local held = nil       -- what this member held when the app suspended the program (no store needed)
 
 local MAX_LOG = 400
 local MAX_OUTBOX = 64
@@ -101,9 +102,14 @@ local function checked(d)
 end
 
 local function saved_copy()
-    if not (cfg.store_key and store) then return nil end
-    local ok, v = pcall(store.get, cfg.store_key)
-    if not ok then return nil end
+    local v = nil
+    if cfg.store_key and store then
+        local ok, got = pcall(store.get, cfg.store_key)
+        if ok then v = got end
+    end
+    -- a program without the "storage" capability still brings back what it held before a
+    -- suspend: a session everyone left is gone from the server
+    if v == nil then v = held end
     v = checked(v)
     if v and cfg.restore then
         local ok2, r = pcall(cfg.restore, v)
@@ -205,6 +211,7 @@ end
 -- kept as its saved copy and offered like one, so nothing made before the suspend is lost.
 function S.on_resume(ctx)
     base = copy(S.doc)
+    held = copy(S.doc)
     log, acks, outbox = {}, {}, {}
     offered, dirty, commit_wait = false, false, 0
     save_now()

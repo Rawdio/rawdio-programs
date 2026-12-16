@@ -29,13 +29,14 @@
       "name": "Beat Grid",
       "author": "Rawdio",
       "description": "A 16-step beat everyone edits and hears together: four drum rows, a five-note melody on a pentatonic scale (so any combination sounds good) and a bass line. Every device plays the same step at the same moment, and the groove is kept for the next session.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 32,
       "source": "programs/beats",
       "categories": [
@@ -43,6 +44,12 @@
       ],
       "screenshot": "shots/beats.webp",
       "versions": [
+        {
+          "version": "1.2.0",
+          "file": "bundles/beats-1.2.0.rprog",
+          "sha256": "72496b9137a963d1d8fb77a8a2a0b534467d23875822e3ff385bdea42e8ed821",
+          "size": 13729
+        },
         {
           "version": "1.1.0",
           "file": "bundles/beats-1.1.0.rprog",
@@ -69,13 +76,14 @@
       "name": "Bricklight",
       "author": "Rawdio",
       "description": "A neon brick breaker. Keep the ball in play, clear every brick, catch the boosts that fall and pick a perk after each level. Everyone plays their own game; the community's best scores stay on a shared board.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/bricklight",
       "categories": [
@@ -83,6 +91,12 @@
       ],
       "screenshot": "shots/bricklight.webp",
       "versions": [
+        {
+          "version": "1.4.0",
+          "file": "bundles/bricklight-1.4.0.rprog",
+          "sha256": "ad485d28213c218ecf3412166932714e0da891d6bd02f8a21c2db8bfa7b11778",
+          "size": 25403
+        },
         {
           "version": "1.3.0",
           "file": "bundles/bricklight-1.3.0.rprog",
@@ -103,12 +117,13 @@
       "name": "Quiz Buzzer",
       "author": "Rawdio",
       "description": "A game-show buzzer for quiz nights in voice. One person is the quizmaster; everyone else gets a big button, and who pressed first is decided by when they pressed, not by whose network was faster.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/buzzer",
       "categories": [
@@ -116,6 +131,12 @@
       ],
       "screenshot": "shots/buzzer.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/buzzer-1.3.0.rprog",
+          "sha256": "5780f4034cacfb368730a9da0646f05b7f53d16e1cdc1b1a2677ea18f20b84ff",
+          "size": 16657
+        },
         {
           "version": "1.2.0",
           "file": "bundles/buzzer-1.2.0.rprog",
@@ -136,12 +157,13 @@
       "name": "Chess",
       "author": "Rawdio",
       "description": "Two seats at each table and up to three tables at once: sit as White or Black, start your own game when a table is busy, or watch any of them. With nobody in the other seat, play the computer (Easy, Normal or Hard).",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "capabilities": [
         "audio"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/chess",
       "categories": [
@@ -149,6 +171,12 @@
       ],
       "screenshot": "shots/chess.webp",
       "versions": [
+        {
+          "version": "1.5.0",
+          "file": "bundles/chess-1.5.0.rprog",
+          "sha256": "13b8c0dc335ac3240bb57ad491f3f1582fa4948798e820c4d2edf14fe18d9839",
+          "size": 33214
+        },
         {
           "version": "1.4.0",
           "file": "bundles/chess-1.4.0.rprog",
@@ -169,13 +197,14 @@
       "name": "Dice Tray",
       "author": "Rawdio",
       "description": "Roll dice for the whole table, or privately for yourself. Tap dice to build a roll or type one in dice notation (2d20kh1+5, 4d6dl1, 3d6!, d%), and keep favourite rolls one tap away.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/dice",
       "categories": [
@@ -183,6 +212,12 @@
       ],
       "screenshot": "shots/dice.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/dice-1.3.0.rprog",
+          "sha256": "daab9595730ce4c0ca6f71b5b364b31e828fcfb11727965661602ccca56795f7",
+          "size": 17294
+        },
         {
           "version": "1.2.0",
           "file": "bundles/dice-1.2.0.rprog",
@@ -209,13 +244,14 @@
       "name": "Planning Poker",
       "author": "Rawdio",
       "description": "Estimate a task together without anchoring on the first number said. Everyone picks a card face down; the cards turn over together and the program shows the spread.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/estimate",
       "categories": [
@@ -223,6 +259,12 @@
       ],
       "screenshot": "shots/estimate.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/estimate-1.3.0.rprog",
+          "sha256": "5b669bfb63de2b26bebc0f06cad72e15d10e095b316e830697dcf01ae8864f2b",
+          "size": 15668
+        },
         {
           "version": "1.2.0",
           "file": "bundles/estimate-1.2.0.rprog",
@@ -243,13 +285,14 @@
       "name": "Focus Room",
       "author": "Rawdio",
       "description": "One Pomodoro timer for everyone in the program, alone or together: focus, a short break, and a long break every fourth round. Each person can say what they are working on and tick it off, and today's focus time is counted for you.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/focus",
       "categories": [
@@ -257,6 +300,12 @@
       ],
       "screenshot": "shots/focus.webp",
       "versions": [
+        {
+          "version": "1.2.0",
+          "file": "bundles/focus-1.2.0.rprog",
+          "sha256": "50958171cd1b9ee3b8a60e2a0ee91df0aeb244b5625d85bf28186aef205e5f94",
+          "size": 14286
+        },
         {
           "version": "1.1.0",
           "file": "bundles/focus-1.1.0.rprog",
@@ -283,12 +332,13 @@
       "name": "Four in a Row",
       "author": "Rawdio",
       "description": "Drop discs and get four in a line. Two people take the seats and everyone else watches; if nobody takes the other seat, play against the computer.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "capabilities": [
         "audio"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/fourrow",
       "categories": [
@@ -296,6 +346,12 @@
       ],
       "screenshot": "shots/fourrow.webp",
       "versions": [
+        {
+          "version": "1.4.0",
+          "file": "bundles/fourrow-1.4.0.rprog",
+          "sha256": "d9213d50bc7b0e87eb116670dfccd69749d3d2862d301144be0f86cbc3f899a5",
+          "size": 18563
+        },
         {
           "version": "1.3.0",
           "file": "bundles/fourrow-1.3.0.rprog",
@@ -322,13 +378,14 @@
       "name": "Initiative",
       "author": "Rawdio",
       "description": "Turn order, hit points and conditions for a tabletop fight, shared with the whole table. Pairs well with the Dice Tray.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 32,
       "source": "programs/initiative",
       "categories": [
@@ -336,6 +393,12 @@
       ],
       "screenshot": "shots/initiative.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/initiative-1.3.0.rprog",
+          "sha256": "b5becf97f0ac20c050d4925b33a7a96f90f44bb7b5c6d6ac0d6b9eb3f61ea546",
+          "size": 15689
+        },
         {
           "version": "1.2.0",
           "file": "bundles/initiative-1.2.0.rprog",
@@ -355,16 +418,22 @@
       "id": "app.rawdio.jukebox",
       "name": "Community Jukebox",
       "author": "Rawdio",
-      "description": "Listen to music together. Start a listening group from your own Subsonic server (Navidrome, Airsonic, Gonic, Funkwhale, ...), a direct HTTPS audio link or a Radio Garden station, and everyone who joins hears the same song at the same moment.",
-      "version": "3.2.0",
+      "description": "Listen to music together. Start a listening group with internet radio, your own Subsonic server (Navidrome, Airsonic, Gonic, Funkwhale, ...) or a direct HTTPS audio link, and everyone who joins hears the same song at the same moment.",
+      "version": "3.3.0",
       "capabilities": [
         "media",
         "http",
         "storage",
         "room"
       ],
-      "domains": [],
+      "domains": [
+        "de1.api.radio-browser.info",
+        "de2.api.radio-browser.info",
+        "fi1.api.radio-browser.info",
+        "all.api.radio-browser.info"
+      ],
       "allow_user_urls": true,
+      "any_stream_host": true,
       "max_peers": 32,
       "source": "programs/jukebox",
       "categories": [
@@ -372,6 +441,12 @@
       ],
       "screenshot": "shots/jukebox.webp",
       "versions": [
+        {
+          "version": "3.3.0",
+          "file": "bundles/jukebox-3.3.0.rprog",
+          "sha256": "5d1f43b12f9205068521104d91bca9790583c7124d5a04a2475ee42480932f99",
+          "size": 72643
+        },
         {
           "version": "3.2.0",
           "file": "bundles/jukebox-3.2.0.rprog",
@@ -398,12 +473,13 @@
       "name": "Shared List",
       "author": "Rawdio",
       "description": "One checklist everyone edits together: groceries, packing, chores, a to-do. Add items, tick them off, and say \"I'll do it\" so others know an item is taken. The list is kept between sessions.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "capabilities": [
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/list",
       "categories": [
@@ -411,6 +487,12 @@
       ],
       "screenshot": "shots/list.webp",
       "versions": [
+        {
+          "version": "1.2.0",
+          "file": "bundles/list-1.2.0.rprog",
+          "sha256": "2c718807aa8b8302bdae9ed02fe76a319b65c6641f517f8f3c0e1c946ed2a260",
+          "size": 12546
+        },
         {
           "version": "1.1.0",
           "file": "bundles/list-1.1.0.rprog",
@@ -437,12 +519,13 @@
       "name": "Minefield",
       "author": "Rawdio",
       "description": "Clear a minefield together: one board for everyone in the program, with each person's last squares ringed in their colour and an end card that says who cleared what.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 32,
       "source": "programs/mines",
       "categories": [
@@ -450,6 +533,12 @@
       ],
       "screenshot": "shots/mines.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/mines-1.3.0.rprog",
+          "sha256": "a00ace1185f71da49351868c2efd5d80f8e403a04ce547810d0c38e07ab289cc",
+          "size": 16624
+        },
         {
           "version": "1.2.0",
           "file": "bundles/mines-1.2.0.rprog",
@@ -470,12 +559,13 @@
       "name": "Pixel Board",
       "author": "Rawdio",
       "description": "A shared 32 \u00d7 32 pixel canvas everyone paints together: pen, eraser, fill, colour picker, a mirror for symmetric drawings and undo of your own strokes. The board is kept between sessions, and each person has a gallery of saved drawings.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 32,
       "source": "programs/pixels",
       "categories": [
@@ -483,6 +573,12 @@
       ],
       "screenshot": "shots/pixels.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/pixels-1.3.0.rprog",
+          "sha256": "580bb6f9a281c5462baaeab858f9a98c08f66f73d3e708b28f000b942ec9c5bb",
+          "size": 17280
+        },
         {
           "version": "1.2.0",
           "file": "bundles/pixels-1.2.0.rprog",
@@ -509,10 +605,11 @@
       "name": "Quick Poll",
       "author": "Rawdio",
       "description": "Ask everyone in the program a question and watch the answers come in live. Two to six answers, one or several choices each, names shown or hidden, and a random pick that everyone sees spin.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/poll",
       "categories": [
@@ -520,6 +617,12 @@
       ],
       "screenshot": "shots/poll.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/poll-1.3.0.rprog",
+          "sha256": "da58e5dd59c7f0cd90e6a394297956e89dacc6bb9d161d41ca158afb19acaa96",
+          "size": 14141
+        },
         {
           "version": "1.2.0",
           "file": "bundles/poll-1.2.0.rprog",
@@ -552,6 +655,7 @@
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 16,
       "source": "programs/pong",
       "categories": [
@@ -573,13 +677,14 @@
       "name": "Quiz Blitz",
       "author": "Rawdio",
       "description": "A live multiple-choice quiz game. Write a quiz (or use the sample one), run it as quizmaster, and everyone answers on their own screen against the clock: faster right answers score more, with a bonus for a streak, then the leaderboard and a podium at the end.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 32,
       "source": "programs/quiz",
       "categories": [
@@ -587,6 +692,12 @@
       ],
       "screenshot": "shots/quiz.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/quiz-1.3.0.rprog",
+          "sha256": "08e1150fc1632f0607bab22327f68997a54ca25b89f18d16789607b1e9f7f3ee",
+          "size": 20905
+        },
         {
           "version": "1.2.0",
           "file": "bundles/quiz-1.2.0.rprog",
@@ -607,12 +718,13 @@
       "name": "Reversi",
       "author": "Rawdio",
       "description": "Place a disc so it traps a line of the other colour, and they all turn yours. Take a seat to play; if nobody takes the other one, play the computer. Several games can run at once, and anyone can watch any of them.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "capabilities": [
         "audio"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/reversi",
       "categories": [
@@ -620,6 +732,12 @@
       ],
       "screenshot": "shots/reversi.webp",
       "versions": [
+        {
+          "version": "1.4.0",
+          "file": "bundles/reversi-1.4.0.rprog",
+          "sha256": "5054c853730b476aa52e11e50bb1cbf648914c4a69c748a2a3bcfe94dd2893fb",
+          "size": 19800
+        },
         {
           "version": "1.3.0",
           "file": "bundles/reversi-1.3.0.rprog",
@@ -640,12 +758,13 @@
       "name": "Find a Time",
       "author": "Rawdio",
       "description": "Everyone paints when they are free this week, and the grid shows when most people can make it, in each person's own time zone.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/schedule",
       "categories": [
@@ -653,6 +772,12 @@
       ],
       "screenshot": "shots/schedule.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/schedule-1.3.0.rprog",
+          "sha256": "e515241d6a6ebc23eb2427e3fd145bb39a444853f04e37b5ff7cee1945aadd56",
+          "size": 15708
+        },
         {
           "version": "1.2.0",
           "file": "bundles/schedule-1.2.0.rprog",
@@ -673,13 +798,14 @@
       "name": "Scoreboard",
       "author": "Rawdio",
       "description": "Keep score for a board game, a quiz or a tournament night. Anyone can score, every change is listed with who made it, and the board is saved so a game can carry on another evening.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/score",
       "categories": [
@@ -687,6 +813,12 @@
       ],
       "screenshot": "shots/score.webp",
       "versions": [
+        {
+          "version": "1.2.0",
+          "file": "bundles/score-1.2.0.rprog",
+          "sha256": "8d498f7699cd773b1216dd44a9d0f942a3d1159157132c9cc79ca09e9dc81720",
+          "size": 15298
+        },
         {
           "version": "1.1.0",
           "file": "bundles/score-1.1.0.rprog",
@@ -707,13 +839,14 @@
       "name": "Skyhop",
       "author": "Rawdio",
       "description": "Bounce up through the sky. Pip bounces by itself whenever it lands; steer it from one platform to the next and climb as high as you can, from a meadow at dawn through golden hour, dusk and night to the aurora and the starfield. Everyone plays their own game; the community's best climbs stay on a shared board, and each one is a flag in the sky at its height.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/skyhop",
       "categories": [
@@ -721,6 +854,12 @@
       ],
       "screenshot": "shots/skyhop.webp",
       "versions": [
+        {
+          "version": "1.1.0",
+          "file": "bundles/skyhop-1.1.0.rprog",
+          "sha256": "ea25e9b9f64f2c8443c1e4b4796bedf55fc7ee0aa36b7dd262ec41f3a018a8a2",
+          "size": 26324
+        },
         {
           "version": "1.0.0",
           "file": "bundles/skyhop-1.0.0.rprog",
@@ -741,6 +880,7 @@
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/soundboard",
       "categories": [
@@ -763,13 +903,14 @@
       "name": "Spin the Wheel",
       "author": "Rawdio",
       "description": "Let chance decide who goes first, what to play or who pays. The wheel holds a list anyone can edit, or the people in the program, and everyone sees the same spin at the same moment.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "capabilities": [
         "audio",
         "storage"
       ],
       "domains": [],
       "allow_user_urls": false,
+      "any_stream_host": false,
       "max_peers": 64,
       "source": "programs/wheel",
       "categories": [
@@ -778,6 +919,12 @@
       ],
       "screenshot": "shots/wheel.webp",
       "versions": [
+        {
+          "version": "1.3.0",
+          "file": "bundles/wheel-1.3.0.rprog",
+          "sha256": "5155fa47b74141ca74cc18117fa32ed71d33135118bb6ae6724ef3ec68ad1bf0",
+          "size": 15931
+        },
         {
           "version": "1.2.0",
           "file": "bundles/wheel-1.2.0.rprog",

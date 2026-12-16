@@ -7,7 +7,9 @@
 --       check = function(d) return game end,       -- a game from the network, cleaned
 --       max = 4,                                   -- tables at most
 --       fit = function(game, n) end,               -- optional: trim a game's history to
---   })                                             -- its share when n tables are open
+--                                                  -- its share when n tables are open
+--       in_play = function(game) end,              -- optional: a game going on, whose
+--   })                                             -- seats are held for players who leave
 --   S.setup({ empty = T.new_doc, apply = T.apply, check = T.check })
 --
 -- The document is { tables = { game, … }, next = id }; every game gets an id. A game op
@@ -18,6 +20,13 @@
 -- A document from before tables (one game, no list) becomes table 1.
 --
 -- T.view(doc) is the table this member looks at; T.strip(ui, …) draws the list of tables.
+--
+-- Held seats: leaving the program (the app suspends it when another program is opened, or the
+-- link drops) must not cost anyone a game. A player who leaves a game going on (in_play) keeps
+-- the seat and carries on where they were on coming back; T.away_s(id) says for how long they
+-- have been gone, and after T.HOLD_S seconds the game offers their opponent a "claim" op (the
+-- game's own). Seats at a table with no game going on are freed at once. Call T.tick(dt, doc)
+-- from on_tick, and T.free_absent(S) from on_peer_leave and on_host_change.
 
 local U = require("lib.util")
 local K = require("lib.kit")
@@ -27,6 +36,49 @@ local M = {}
 function M.wrap(cfg)
     local T = {}
     local max = cfg.max or 4
+    T.HOLD_S = cfg.hold_s or 120
+
+    local away = {}   -- [seated member who is not in the program] = clock_s they were first missed
+    local clock_s = 0
+
+    function T.present(id)
+        if id == net.me() then return true end
+        for _, p in ipairs(net.peers()) do if p == id then return true end end
+        return false
+    end
+
+    -- Seconds a seated player has been out of the program, or nil while they are in it.
+    function T.away_s(id)
+        local t = away[id]
+        return t and clock_s - t or nil
+    end
+
+    function T.tick(dt, doc)
+        clock_s = clock_s + dt
+        local now = {}
+        for _, g in ipairs(doc.tables) do
+            for s = 1, 2 do
+                local id = g.seats[s]
+                if id > 0 and not T.present(id) then now[id] = away[id] or clock_s end
+            end
+        end
+        away = now
+    end
+
+    -- Host: free the seats of members who left, except in a game going on (held for them).
+    function T.free_absent(S)
+        if not net.is_host() then return end
+        local ids = {}
+        for _, g in ipairs(S.doc.tables) do
+            if not (cfg.in_play and cfg.in_play(g)) then
+                for s = 1, 2 do
+                    local id = g.seats[s]
+                    if id > 0 and not T.present(id) then ids[#ids + 1] = id end
+                end
+            end
+        end
+        for _, id in ipairs(ids) do S.op({ k = "free", id = id }) end
+    end
 
     function T.new_doc()
         local g = cfg.new()

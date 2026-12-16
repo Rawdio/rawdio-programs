@@ -6,7 +6,9 @@
 -- it); the board turns round for Black. Every rule is checked on every device: checks,
 -- castling, en passant, promotion, and the end of the game by checkmate, stalemate,
 -- resignation, an agreed draw, the fifty-move rule, a threefold repetition or too little
--- material to mate. "Play again" swaps colours. The computer thinks on the program's host, a
+-- material to mate. "Play again" swaps colours. A player who leaves mid-game (or opens another
+-- program) keeps the seat and carries on on coming back; after two minutes away their opponent
+-- may claim the game. The computer thinks on the program's host, a
 -- little each tick, so it never holds up the app.
 
 local U = require("lib.util")
@@ -182,6 +184,12 @@ local function apply(doc, op, from)
         swap_sides(doc)
         if doc.winner ~= 0 then new_game(doc) end
         return true
+    elseif k == "claim" then
+        -- the other player left and did not come back (the page offers it after a while):
+        -- their seat is freed, and a game going on is won as if they had left it
+        if other <= 0 then return false end
+        leave_seat(doc, 3 - mine)
+        return true
     elseif k == "resign" then
         if doc.winner ~= 0 or other == 0 then return false end
         win(doc, 3 - mine, "resign")
@@ -269,7 +277,10 @@ local function fit(doc, n)
     while #doc.reps > keep_reps do table.remove(doc.reps, 1) end
 end
 
-local T = Tables.wrap({ new = new_doc, apply = apply, check = check, max = 3, fit = fit })
+-- a game going on: a player who leaves it keeps the seat (lib/tables.lua, "Held seats")
+local function in_play(doc) return doc.winner == 0 and doc.seats[1] ~= 0 and doc.seats[2] ~= 0 end
+
+local T = Tables.wrap({ new = new_doc, apply = apply, check = check, max = 3, fit = fit, in_play = in_play })
 S.setup({ empty = T.new_doc, apply = T.apply, check = T.check })
 
 -- The table in view, and a game op on it.
@@ -289,7 +300,9 @@ local function cpu_tick(dt)
     local d = nil
     if net.is_host() then
         for _, g in ipairs(S.doc.tables) do
-            if g.winner == 0 and g.seats[g.side] == CPU and g.seats[3 - g.side] > 0 then
+            -- not while its player is away: the game waits for them
+            local who = g.seats[3 - g.side]
+            if g.winner == 0 and g.seats[g.side] == CPU and who > 0 and T.present(who) then
                 if not d or (think and think.id == g.id) then d = g end
             end
         end
@@ -660,6 +673,8 @@ local function draw_seat(cv, inp, s, x, y, w, h, caps, mat)
     local sub
     if won then
         sub = "Wins"
+    elseif id > 0 and T.away_s(id) then
+        sub = "Away · seat held"
     elseif id == CPU and turn and net.is_host() and think then
         sub = (LEVELS[d.lvl] or LEVELS[2]).name .. " · thinking…"
     elseif id == CPU then
@@ -887,6 +902,12 @@ local function status_text()
         return "Watching · " .. check .. COLOUR[d.side] .. " to move" .. (d.seats[d.side] == CPU and " (computer)" or "")
     end
     if d.offer ~= 0 and d.offer ~= mine and mine then return COLOUR[d.offer] .. " offers a draw" end
+    local gone = mine and d.seats[3 - mine] > 0 and T.away_s(d.seats[3 - mine])
+    if gone then
+        local wait = math.ceil(T.HOLD_S - gone)
+        return player_name(d.seats[3 - mine]) .. " stepped away · " ..
+            (wait > 0 and ("seat held for " .. U.fmt_clock(wait)) or "you may claim the game")
+    end
     return check .. COLOUR[d.side] .. " to move" .. (d.seats[d.side] == CPU and " (computer)" or "")
 end
 
@@ -909,6 +930,14 @@ local function draw_actions(ui)
             end
         elseif d.winner ~= 0 then
             list[#list + 1] = { "Play again", "again", true }
+        end
+        local gone = other > 0 and T.away_s(other)
+        if gone then
+            if gone >= T.HOLD_S then
+                table.insert(list, 1, { d.winner == 0 and d.n > 0 and "Claim the game" or "Free their seat", "claim", true })
+            else
+                ui.wake_in(1000)   -- the countdown in the header
+            end
         end
         list[#list + 1] = { "Leave seat", "stand" }
         if d.score[1] + d.score[2] > 0 then list[#list + 1] = { "Reset score", "zero" } end
@@ -960,32 +989,21 @@ function on_peer_join(peer) U.remember_name(peer) end
 function on_snapshot(payload, rev) S.on_snapshot(payload, rev) end
 function on_net(sender, msg) S.on_net(sender, msg) end
 
--- Whether id is in the program now.
-local function present(id)
-    for _, p in ipairs(net.peers()) do if p == id then return true end end
-    return false
-end
-
 function on_host_change(new_host)
     hosts_seen[new_host] = true
     S.on_host_change()
-    -- players who left with the old host: the new host frees their seats
-    if net.is_host() then
-        for _, g in ipairs(S.doc.tables) do
-            for s = 1, 2 do
-                local id = g.seats[s]
-                if id > 0 and not present(id) then S.op({ k = "free", id = id }) end
-            end
-        end
-    end
+    -- players who left with the old host: the new host frees their seats, but not in a game
+    -- going on (held until they come back, or their opponent claims it)
+    T.free_absent(S)
 end
 
 function on_peer_leave(id)
-    if net.is_host() and T.seat(S.doc, id) then S.op({ k = "free", id = id }) end
+    if T.seat(S.doc, id) then T.free_absent(S) end
 end
 
 function on_tick(dt)
     clock_s = clock_s + dt
+    T.tick(dt, S.doc)
     watch()
     local thinking = cpu_tick(dt)
     F.tick(dt)
