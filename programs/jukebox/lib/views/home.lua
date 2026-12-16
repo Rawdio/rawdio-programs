@@ -4,8 +4,38 @@
 local A = require("lib.app")
 local K = require("lib.kit")
 local U = require("lib.util")
+local R = require("lib.radio")
+local favs = require("lib.radio_favs")
+local radio_view = require("lib.views.radio")
 
 local V = {}
+
+-- One row of radio under the library: your stations, else what's popular (from the cache;
+-- nothing at all while the directory is down and nothing is cached).
+local function radio_row(ui)
+    local list = favs.list()
+    local title = "Your stations"
+    if #list == 0 then
+        local e = R.get(R.POPULAR)
+        list = e.data
+        title = "Radio picks"
+        if not list or #list == 0 then return end
+    end
+    ui.spacer(10)
+    if K.section_link(ui, title, "Radio") then
+        A.push({ v = "radio" })
+        return
+    end
+    K.station_grid(ui, list, {
+        max_rows = 1,
+        is_fav = favs.has,
+        on_play = function(i)
+            local st = list[i]
+            if A.is_station_current(st) then A.send({ op = "toggle" }) else A.play_station(st, "play_url", list) end
+        end,
+        on_star = function(i) radio_view.toggle_fav(list[i]) end,
+    })
+end
 
 local function on_play(c, playing_this)
     if playing_this then
@@ -67,8 +97,8 @@ function V.draw(ui, w, h)
         return
     end
     bx = bx - 42
-    if K.icon_button(cv, inp, "music_note", bx, 26, { size = 20 }) then
-        A.push({ v = "link" })
+    if K.icon_button(cv, inp, "radio", bx, 26, { size = 21 }) then
+        A.push({ v = "radio" })
         cv:done()
         return
     end
@@ -144,21 +174,21 @@ function V.draw(ui, w, h)
             return
         end
         K.message(ui, "No music library in this group yet",
-            "Play a direct link or Radio Garden station, or connect a Subsonic server.", "music_note")
+            "Listen to internet radio together, or connect a Subsonic server.", "radio")
         local acv = ui.canvas(52, { bare = true, scroll = true })
         local ainp = acv:input()
-        local b1_lbl = A.my_src and "Share my library" or "Connect Subsonic server"
-        local w1 = acv:measure(b1_lbl, "small") + 38 * 0.9 + 26
-        local w2 = acv:measure("Play a link or radio", "small") + 38 * 0.9 + 26
+        local b2_lbl = A.my_src and "Share my library" or "Connect Subsonic server"
+        local w1 = acv:measure("Browse radio", "small") + 38 * 0.9 + 26
+        local w2 = acv:measure(b2_lbl, "small") + 38 * 0.9 + 26
         local total_w = w1 + w2 + 10
         local x0 = math.max(0, (ainp.w - total_w) * 0.5)
-        local pw1, c1 = K.pill(acv, ainp, b1_lbl, x0, 6, 38, { primary = true, icon = "library_music", size = "small" })
-        local _, c2 = K.pill(acv, ainp, "Play a link or radio", x0 + pw1 + 10, 6, 38, { icon = "music_note", size = "small" })
+        local pw1, c1 = K.pill(acv, ainp, "Browse radio", x0, 6, 38, { primary = true, icon = "radio", size = "small" })
+        local _, c2 = K.pill(acv, ainp, b2_lbl, x0 + pw1 + 10, 6, 38, { icon = "library_music", size = "small" })
         acv:done()
         if c1 then
-            if A.my_src then A.toggle_share_my_lib() else A.push({ v = "connect" }) end
+            A.push({ v = "radio" })
         elseif c2 then
-            A.push({ v = "link" })
+            if A.my_src then A.toggle_share_my_lib() else A.push({ v = "connect" }) end
         end
         return
     end
@@ -181,6 +211,7 @@ function V.draw(ui, w, h)
         K.section(ui, "New albums")
         K.card_grid(ui, albums, { on_play = on_play, on_open = A.open_collection, max_rows = 2 })
     end
+    radio_row(ui)
     ui.spacer(16)
 end
 

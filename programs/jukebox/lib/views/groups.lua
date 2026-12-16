@@ -246,7 +246,7 @@ local function my_group_card(ui, g)
         ax = ax + sw + 8
     end
     local lw
-    lw, link_clicked = K.pill(mcv, minp, "Play link / radio", ax, ay, 30, { icon = "music_note" })
+    lw, link_clicked = K.pill(mcv, minp, "Radio", ax, ay, 30, { icon = "radio" })
     ax = ax + lw + 8
     if compact and ax > MW - 110 then
         -- Place Leave aligned right on row 1/2 space? Keep cleanly on right if it fits, else compact label
@@ -257,7 +257,7 @@ local function my_group_card(ui, g)
     mcv:done()
 
     if share_clicked then A.toggle_share_my_lib() end
-    if link_clicked then A.push({ v = "link" }) end
+    if link_clicked then A.push({ v = "radio" }) end
     if leave_clicked then A.leave_group() end
 end
 
@@ -277,7 +277,7 @@ local function start_own_cards(ui)
         local hov = U.hovered(inp, x, y, w, card_h)
         cv:rect(x, y, w, card_h, hov and K.card_hover or K.card, 10)
         cv:circle(x + 32, y + card_h * 0.5, 20, primary and "accent" or K.T.surface)
-        cv:icon(icon, x + 21, y + card_h * 0.5 - 11, 22, primary and "on_accent" or "accent")
+        K.glyph(cv, icon, x + 21, y + card_h * 0.5 - 11, 22, primary and "on_accent" or "accent")
         cv:text(x + 64, y + 20, title, "small", "text", "left", w - 76)
         cv:text(x + 64, y + 44, sub_txt, "mini", "dim", "left", w - 76)
         return U.clicked(inp, x, y, w, card_h)
@@ -289,8 +289,8 @@ local function start_own_cards(ui)
 
     local x2 = compact and 0 or (cw + gap)
     local y2 = compact and (card_h + gap + 4) or 4
-    local click2 = draw_action(x2, y2, cw, "music_note", "Play a link or radio",
-        "Direct HTTPS audio stream or Radio Garden", false)
+    local click2 = draw_action(x2, y2, cw, "radio", "Listen to radio",
+        "Thousands of stations, or paste a link", false)
     cv:done()
 
     if click1 then
@@ -300,7 +300,7 @@ local function start_own_cards(ui)
             A.push({ v = "connect" })
         end
     elseif click2 then
-        A.create_own_group({ share_my_src = A.my_src ~= nil, open_view = "link" })
+        A.create_own_group({ share_my_src = A.my_src ~= nil, open_view = "radio" })
     end
 end
 

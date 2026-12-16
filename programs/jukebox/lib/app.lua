@@ -5,6 +5,7 @@ local U = require("lib.util")
 local sub = require("lib.subsonic")
 local links = require("lib.links")
 local G = require("lib.groups")
+local radio = require("lib.radio")
 
 local A = {}
 
@@ -638,9 +639,9 @@ function A.create_own_group(opts)
         A.browse_key = A.src_key(A.my_src)
         A.load_home(A.my_src)
     end
-    if opts.open_view == "link" then
+    if opts.open_view == "link" or opts.open_view == "radio" then
         A.reset_nav({ v = "home" })
-        A.push({ v = "link" })
+        A.push({ v = opts.open_view })
     elseif opts.open_view then
         A.reset_nav({ v = opts.open_view })
     end
@@ -691,7 +692,7 @@ function A.leave_group()
     if #G.open_groups(A.my_gid) > 0 or A.my_src then
         A.reset_nav({ v = "groups" })
     else
-        A.reset_nav({ v = "connect" })
+        A.open_radio()
     end
 end
 
@@ -854,6 +855,7 @@ function A.sane_track(t)
         al = type(t.al) == "string" and U.cut(t.al, 40) or "",
         d = A.clamp_ms(t.d),
         sfx = type(t.sfx) == "string" and U.cut(t.sfx, 8) or "",
+        st = (t.url ~= nil and radio.valid_id(t.st)) and t.st or nil,
     }
 end
 
@@ -991,6 +993,7 @@ local function start_track(t)
     st.playing = t ~= nil
     st.pos_ms = 0
     st.ts_ms = A.now_ms()
+    if t and t.st then radio.count_click(t.st) end
 end
 
 local function advance(save_prev)
@@ -1149,6 +1152,8 @@ function A.host_apply(sender, msg)
             url = msg.url,
             ti = U.cut((type(msg.title) == "string" and msg.title ~= "") and msg.title or msg.url, 80),
             h = links.sanitize_headers(msg.headers),
+            ar = type(msg.ar) == "string" and U.cut(msg.ar, 40) or nil,
+            st = radio.valid_id(msg.st) and msg.st or nil,
         }
         if op == "play_url" then
             if st.now then st.prev = st.now end
@@ -1326,6 +1331,46 @@ function A.add_list(tracks, src_override)
         A.set_note(#items == 1 and ("Added “" .. U.cut(tracks[1].ti, 40) .. "” to the queue")
             or ("Added " .. #items .. " songs to the queue"))
     end
+end
+
+---------------------------------------------------------------------------------------------
+-- Radio stations
+
+-- The Radio page over the library page (Back goes to the library).
+function A.open_radio()
+    A.reset_nav({ v = "home" })
+    A.push({ v = "radio" })
+end
+
+-- "NL · jazz · smooth jazz" (the subtitle of a station everywhere it shows)
+function A.station_sub(st)
+    local parts = {}
+    if st.cc and st.cc ~= "" then parts[#parts + 1] = st.cc end
+    if st.tg and st.tg ~= "" then parts[#parts + 1] = st.tg end
+    return table.concat(parts, " · ")
+end
+
+function A.is_station_current(st)
+    local n = A.state.now
+    return n ~= nil and st ~= nil and (n.st == st.id or n.url == st.u)
+end
+
+-- Plays (op "play_url") or queues (op "enqueue") a station for the group. list: the stations
+-- it was picked from, so a dead one can give way to the next once.
+function A.play_station(st, op, list)
+    op = op or "play_url"
+    A.ensure_group_for_link()
+    local ok = A.send({ op = op, url = st.u, title = st.n, ar = U.cut(A.station_sub(st), 40), st = st.id })
+    if ok then
+        if op == "play_url" then
+            A.station_list = list
+            A.station_fallback = true
+            A.set_note("")
+        else
+            A.set_note("Queued “" .. st.n .. "”")
+        end
+    end
+    return ok
 end
 
 return A

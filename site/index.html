@@ -374,6 +374,9 @@
     if (p.domains && p.domains.length) {
       caps.appendChild(el("li", "net", "Talks to " + p.domains.join(", ")));
     }
+    if (p.any_stream_host) {
+      caps.appendChild(el("li", "net", "Plays any internet radio station (the station sees your IP address)"));
+    }
     if (p.allow_user_urls) {
       caps.appendChild(el("li", "net", "Can open links you give it (Rawdio asks you first)"));
     }

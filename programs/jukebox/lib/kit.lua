@@ -41,7 +41,7 @@ function K.icon_button(cv, inp, name, cx, cy, opts)
     end
     local col = opts.disabled and "muted" or (opts.color or (opts.active and "accent" or "dim"))
     if hit and inp.hovered and inp.pointer == "mouse" and not opts.color and not opts.active then col = "text" end
-    cv:icon(name, cx - size * 0.5, cy - size * 0.5, size, col)
+    K.glyph(cv, name, cx - size * 0.5, cy - size * 0.5, size, col)
     if opts.active and opts.dot then
         cv:circle(cx, cy + size * 0.5 + 5, 2, "accent")
     end
@@ -88,7 +88,7 @@ function K.pill(cv, inp, label, x, y, h, opts)
         cv:circle(tx + 2, y + h * 0.5, 4, opts.dot)
         tx = tx + dot
     elseif ic > 0 then
-        cv:icon(opts.icon, tx - 2, y + (h - ic) * 0.5, ic, opts.active and "accent" or fg)
+        K.glyph(cv, opts.icon, tx - 2, y + (h - ic) * 0.5, ic, opts.active and "accent" or fg)
         tx = tx + ic + 4
     end
     local _, th = cv:measure(label, size)
@@ -183,7 +183,7 @@ end
 function K.message(ui, text, sub, icon)
     local cv = ui.canvas(140, { bare = true, scroll = true })
     local inp = cv:input()
-    cv:icon(icon or "music_note", inp.w * 0.5 - 20, 16, 40, "muted")
+    K.glyph(cv, icon or "music_note", inp.w * 0.5 - 20, 16, 40, "muted")
     cv:text(inp.w * 0.5, 66, text, "medium", "text", "center", inp.w - 32)
     if sub then cv:text(inp.w * 0.5, 94, sub, "mini", "dim", "center", inp.w - 32) end
     cv:done()
@@ -204,8 +204,8 @@ end
 ---------------------------------------------------------------------------------------------
 -- Card grid (playlists, albums)
 
-local function grid_geometry(w, n)
-    local min_card = w < 420 and 140 or 156
+local function grid_geometry(w, n, min_override)
+    local min_card = min_override or (w < 420 and 140 or 156)
     local gap = w < 420 and 12 or 18
     local cols = U.clamp(math.floor((w + gap) / (min_card + gap)), 2, 7)
     local cw = (w - gap * (cols - 1)) / cols
@@ -350,6 +350,240 @@ function K.track_rows(ui, tracks, opts)
     end
     cv:done()
     if removed_idx and opts.on_remove then opts.on_remove(removed_idx) end
+end
+
+---------------------------------------------------------------------------------------------
+-- Glyphs the app's icon set lacks, drawn with cv:path (100-unit squares); apps before cv:path
+-- draw the named app icon instead.
+
+local GLYPHS = {
+    star = { d = { { "M50 8 L62 36 L93 39 L70 60 L77 91 L50 75 L23 91 L30 60 L7 39 L38 36 Z", false, nil, 8 } },
+        icon = "add", stroke = true },
+    star_fill = { d = { { "M50 8 L62 36 L93 39 L70 60 L77 91 L50 75 L23 91 L30 60 L7 39 L38 36 Z" } },
+        icon = "check" },
+    radio = {
+        d = {
+            { "M41 50 C41 45 45 41 50 41 C55 41 59 45 59 50 C59 55 55 59 50 59 C45 59 41 55 41 50 Z" },
+            { "M33 30 C22 41 22 59 33 70", false, nil, 8 },
+            { "M67 30 C78 41 78 59 67 70", false, nil, 8 },
+            { "M19 16 C1 36 1 64 19 84", false, nil, 8 },
+            { "M81 16 C99 36 99 64 81 84", false, nil, 8 },
+        },
+        icon = "graphic_eq", stroke = true,
+    },
+    globe = {
+        d = {
+            { "M8 50 C8 26.8 26.8 8 50 8 C73.2 8 92 26.8 92 50 C92 73.2 73.2 92 50 92 C26.8 92 8 73.2 8 50 Z", false, nil, 7 },
+            { "M50 8 C28 30 28 70 50 92 C72 70 72 30 50 8 Z", false, nil, 6 },
+            { "M10 50 L90 50", false, nil, 6 },
+        },
+        icon = "group", stroke = true,
+    },
+}
+
+-- Draws an app icon or one of GLYPHS at x, y (top-left), size × size, in col.
+function K.glyph(cv, name, x, y, size, col)
+    local g = GLYPHS[name]
+    if not g then
+        cv:icon(name, x, y, size, col)
+        return
+    end
+    if not cv.path then
+        cv:icon(g.icon, x, y, size, col)
+        return
+    end
+    cv:path(g.d, math.floor(x + 0.5), math.floor(y + 0.5), size, col, col, 0)
+end
+
+-- A section title with an optional "See all" link on the right. Returns true when clicked.
+function K.section_link(ui, title, link, note)
+    local cv = ui.canvas(40, { bare = true, scroll = true })
+    local inp = cv:input()
+    local lw = 0
+    local clicked = false
+    if link then
+        lw = cv:measure(link, "mini") + 8
+        local hit = U.inside(inp, inp.w - lw - 6, 4, lw + 6, 32)
+        local hov = hit and inp.hovered and inp.pointer == "mouse"
+        cv:text(inp.w, 15, link, "mini", hov and "text" or "dim", "right")
+        if hov then cv:rect(inp.w - lw + 6, 30, lw - 6, 1, "text") end
+        clicked = hit and inp.mouse_clicked
+    end
+    local tw = cv:text(0, 10, title, "normal", "text", "left", inp.w - lw - 24) or 0
+    if note then cv:text(tw + 10, 15, note, "mini", "muted", "left", math.max(0, inp.w - lw - tw - 30)) end
+    cv:done()
+    return clicked
+end
+
+-- A calm card for a directory that cannot be reached. Returns true on Retry.
+function K.offline_card(ui, title, sub)
+    local cv = ui.canvas(92, { bare = true, scroll = true })
+    local inp = cv:input()
+    cv:rect(0, 6, inp.w, 80, K.card, 12)
+    cv:circle(36, 46, 18, K.T.dark and U.mix(K.card, K.T.text, 0.08) or K.T.surface)
+    K.glyph(cv, "radio", 25, 35, 22, "muted")
+    local tx = 66
+    local _, rc = K.pill(cv, inp, "Retry", inp.w - 14, 30, 32, { align_right = true, fill = K.card })
+    local tw = inp.w - tx - 100
+    cv:text(tx, 26, title, "small", "text", "left", tw)
+    if sub then cv:text(tx, 48, sub, "mini", "dim", "left", tw) end
+    cv:done()
+    return rc
+end
+
+-- One quiet line: "Saved results · Retry". Returns true on Retry.
+function K.stale_hint(ui, text)
+    local cv = ui.canvas(26, { bare = true, scroll = true })
+    local inp = cv:input()
+    cv:circle(5, 13, 3, "warning")
+    local tw = cv:text(16, 5, text or "Saved results, the radio directory isn't answering", "mini", "dim", "left",
+        inp.w - 80) or 0
+    local hit = U.inside(inp, tw + 16, 0, 70, 26)
+    local hov = hit and inp.hovered and inp.pointer == "mouse"
+    cv:text(tw + 28, 5, "Retry", "mini", hov and "text" or "accent", "left")
+    cv:done()
+    return hit and inp.mouse_clicked
+end
+
+-- The star toggle. Returns true when clicked.
+function K.star_button(cv, inp, cx, cy, on, opts)
+    opts = opts or {}
+    local size = opts.size or 18
+    if opts.badge then
+        cv:circle(cx, cy, size * 0.5 + 7, { 0, 0, 0, 120 })
+    end
+    return K.icon_button(cv, inp, on and "star_fill" or "star", cx, cy, {
+        size = size,
+        color = on and "accent" or (opts.badge and "white" or nil),
+        radius = opts.radius,
+    })
+end
+
+---------------------------------------------------------------------------------------------
+-- Stations
+
+local function station_sub(st, with_br)
+    local s = A.station_sub(st)
+    if with_br and st.br and st.br > 0 then s = (s ~= "" and (s .. " · ") or "") .. st.br .. " kbps" end
+    return s
+end
+
+-- items: stations (or { st = station, … }); opts: { on_play(i), on_star(i), is_fav(id),
+-- sub(i) -> text, max_rows }. Draws skeletons when items is nil.
+function K.station_grid(ui, items, opts)
+    local vp = ui.viewport()
+    local n = items and #items or 6
+    local STATION_MIN = vp.w < 420 and 140 or 118
+    local cols, cw, ch, gap, pad, cs, rows = grid_geometry(vp.w, n, STATION_MIN)
+    if not items then
+        -- skeletons fill exactly the rows the section will have
+        rows = opts.max_rows or 1
+        n = cols * rows
+    end
+    if opts.max_rows then rows = math.min(rows, opts.max_rows) end
+    local cv = ui.canvas(rows * ch + (rows - 1) * gap, { bare = true, scroll = true })
+    local inp = cv:input()
+    cols, cw, ch, gap, pad, cs = grid_geometry(inp.w, n, STATION_MIN)
+    local top, bottom = vp.scroll_y - inp.y, vp.scroll_y - inp.y + vp.h
+    local acted = nil
+    for i = 1, math.min(n, rows * cols) do
+        local x = ((i - 1) % cols) * (cw + gap)
+        local y = ((i - 1) // cols) * (ch + gap)
+        if y + ch >= top and y <= bottom then
+            if not items then
+                cv:rect(x, y, cw, ch, K.card, 8)
+                cv:rect(x + pad, y + pad, cs, cs, K.skeleton, 6)
+                cv:rect(x + pad, y + pad + cs + 12, cs * 0.7, 10, K.skeleton, 4)
+                cv:rect(x + pad, y + pad + cs + 30, cs * 0.45, 8, K.skeleton, 4)
+            else
+                local st = items[i].st or items[i]
+                local hov = U.hovered(inp, x, y, cw, ch)
+                local touch = inp.pointer == "touch"
+                cv:rect(x, y, cw, ch, hov and K.card_hover or K.card, 8)
+                cover.draw(cv, x + pad, y + pad, cs, "station:" .. st.id, st.n, "station")
+                local cur = A.is_station_current(st)
+                if cur then
+                    cv:rect(x + pad, y + pad, cs, cs, { 0, 0, 0, 110 }, 4)
+                    K.eq_bars(ui, cv, x + pad + 12, y + pad + 12, 18, 22, A.state.playing, { 255, 255, 255 })
+                end
+                cv:text(x + pad, y + pad + cs + 9, st.n, "small", cur and "accent" or "text", "left", cs)
+                local sub = opts.sub and opts.sub(i) or station_sub(st, false)
+                cv:text(x + pad, y + pad + cs + 28, sub, "mini", "dim", "left", cs)
+                local fav = opts.is_fav and opts.is_fav(st.id)
+                if fav or hov or touch then
+                    if K.star_button(cv, inp, x + pad + cs - 18, y + pad + 18, fav, { badge = true, size = 16, radius = 16 }) then
+                        acted = { "star", i }
+                    end
+                end
+                local pr = cs < 120 and 18 or 22
+                if (hov or cur) and not acted then
+                    if K.play_button(cv, inp, x + pad + cs - pr - 8, y + pad + cs - pr - 8, pr, cur and A.state.playing) then
+                        acted = { "play", i }
+                    end
+                end
+                if not acted and U.clicked(inp, x, y, cw, ch) then acted = { "play", i } end
+            end
+        end
+    end
+    cv:done()
+    if acted then
+        if acted[1] == "star" and opts.on_star then opts.on_star(acted[2]) end
+        if acted[1] == "play" and opts.on_play then opts.on_play(acted[2]) end
+    end
+end
+
+-- Station rows: cover, name, "DE · jazz · 128 kbps", star and add. opts as K.station_grid,
+-- plus on_add(i). Returns true when the last row is on screen (for paging).
+function K.station_rows(ui, items, opts)
+    local ROW = 60
+    local n = items and #items or 8
+    if n == 0 then return false end
+    local vp = ui.viewport()
+    local cv = ui.canvas(n * ROW, { bare = true, scroll = true })
+    local inp = cv:input()
+    local w = inp.w
+    local first = math.max(1, math.floor((vp.scroll_y - inp.y) / ROW))
+    local last = math.min(n, math.ceil((vp.scroll_y - inp.y + vp.h) / ROW) + 1)
+    local touch = inp.pointer == "touch"
+    local acted = nil
+    for i = first, last do
+        local y = (i - 1) * ROW
+        if not items then
+            cv:rect(6, y + 8, 44, 44, K.skeleton, 6)
+            cv:rect(64, y + 14, w * 0.4, 10, K.skeleton, 4)
+            cv:rect(64, y + 34, w * 0.25, 8, K.skeleton, 4)
+        else
+            local st = items[i].st or items[i]
+            local hov = U.hovered(inp, 0, y, w, ROW)
+            local cur = A.is_station_current(st)
+            if hov then cv:rect(0, y + 2, w, ROW - 4, K.row_hover, 8) end
+            cover.draw(cv, 6, y + 8, 44, "station:" .. st.id, st.n, "station")
+            if cur then
+                cv:rect(6, y + 8, 44, 44, { 0, 0, 0, 120 }, 4)
+                K.eq_bars(ui, cv, 19, y + 19, 18, 22, A.state.playing, { 255, 255, 255 })
+            end
+            local right = touch and 96 or 104
+            local tw = w - 64 - right
+            local nw = cv:text(64, y + 11, st.n, "small", cur and "accent" or "text", "left", tw - (cur and 52 or 0)) or 0
+            if cur then K.chip(cv, 64 + nw + 8, y + 10, "LIVE", { h = 20, dot = "danger", bg = "accent_soft", col = "text" }) end
+            local sub = opts.sub and opts.sub(i) or station_sub(st, true)
+            cv:text(64, y + 34, sub, "mini", "dim", "left", tw)
+            local fav = opts.is_fav and opts.is_fav(st.id)
+            if fav or hov or touch then
+                if K.star_button(cv, inp, w - 64, y + ROW * 0.5, fav, { size = 18 }) then acted = { "star", i } end
+            end
+            if (hov or touch) and opts.on_add and not acted then
+                if K.icon_button(cv, inp, "add", w - 22, y + ROW * 0.5, { size = 20 }) then acted = { "add", i } end
+            end
+            if not acted and U.clicked(inp, 0, y, w, ROW) then acted = { "play", i } end
+        end
+    end
+    cv:done()
+    if acted then
+        local f = opts["on_" .. acted[1]]
+        if f then f(acted[2]) end
+    end
+    return last >= n
 end
 
 return K

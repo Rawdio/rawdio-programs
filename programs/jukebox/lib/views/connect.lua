@@ -109,7 +109,7 @@ function V.draw(ui, w, h)
     cv2:text(inp2.w * 0.5, y + 16, "Use a dedicated read-only Subsonic account with a unique password.", "tiny", "muted",
         "center", inp2.w - 8)
     -- direct links and radio, no music server required
-    local lbl = "Play a link or radio station instead"
+    local lbl = "Listen to internet radio instead"
     local lw = cv2:measure(lbl, "mini")
     local ly = y + 44
     local lhov = inp2.hovered and inp2.pointer == "mouse" and math.abs(inp2.mouse_x - inp2.w * 0.5) < lw * 0.5 and
@@ -117,7 +117,7 @@ function V.draw(ui, w, h)
     cv2:text(inp2.w * 0.5, ly, lbl, "mini", lhov and "text" or "accent", "center")
     if inp2.mouse_clicked and math.abs(inp2.mouse_x - inp2.w * 0.5) < lw * 0.5 and
        inp2.mouse_y >= ly - 4 and inp2.mouse_y < ly + 18 then
-        A.push({ v = "link" })
+        A.push({ v = "radio" })
     end
     cv2:done()
 

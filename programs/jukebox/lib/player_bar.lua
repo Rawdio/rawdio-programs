@@ -4,8 +4,21 @@ local A = require("lib.app")
 local K = require("lib.kit")
 local U = require("lib.util")
 local cover = require("lib.cover")
+local favs = require("lib.radio_favs")
 
 local B = {}
+
+-- Stars / unstars the station that plays (a station track: url, ti, ar, st).
+function B.toggle_star(t)
+    local cc, tg = (t.ar or ""):match("^(%u%u) · (.*)$")
+    if not cc then cc, tg = (t.ar or ""):match("^(%u%u)$"), "" end
+    local on, note = favs.toggle({ id = t.st, n = t.ti, u = t.url, cc = cc or "", tg = tg or (cc and "" or t.ar), br = 0 })
+    if on == nil then
+        A.set_note(note or "Couldn't save this station")
+    else
+        A.set_note(on and ("Saved “" .. (t.ti or "") .. "” to your stations") or "Removed from your stations")
+    end
+end
 
 local function pos_and_dur()
     local ps = A.player:state()
@@ -140,11 +153,20 @@ local function full(ui, w)
 
     -- left: cover, title, artist (opens the song)
     local left_w = math.max(160, W * 0.28)
-    cover.draw(cv, 14, oy + 14, 56, cover.track_seed(t), (t.al and t.al ~= "") and t.al or t.ti, "track")
+    cover.draw(cv, 14, oy + 14, 56, cover.track_seed(t), (t.al and t.al ~= "") and t.al or t.ti, t.st and "station" or "track")
     local hov_t = U.hovered(inp, 14, oy + 10, left_w - 14, 64)
-    cv:text(82, oy + 22, t.ti or "", "small", hov_t and "accent" or "text", "left", left_w - 90)
-    cv:text(82, oy + 44, subtitle(t), "mini", "dim", "left", left_w - 90)
-    if U.clicked(inp, 14, oy + 10, left_w - 14, 64) then
+    local star_w = t.st and 34 or 0
+    cv:text(82, oy + 22, t.ti or "", "small", hov_t and "accent" or "text", "left", left_w - 90 - star_w)
+    cv:text(82, oy + 44, subtitle(t), "mini", "dim", "left", left_w - 90 - star_w)
+    local starred = false
+    if t.st and K.star_button(cv, inp, left_w - 14, oy + 42, favs.has(t.st), { size = 18 }) then
+        starred = true
+        B.toggle_star(t)
+    end
+    if not starred and t.st and U.clicked(inp, 14, oy + 10, left_w - 14, 64) then
+        -- a station has no song page: the radio is its page
+        if A.view().v ~= "radio" then A.push({ v = "radio" }) end
+    elseif not starred and U.clicked(inp, 14, oy + 10, left_w - 14, 64) then
         local v = A.view()
         if not (v.v == "track" and A.is_current(v.t)) then A.open_track(t, nil) end
     end
@@ -220,11 +242,16 @@ local function compact(ui, w)
     local frac = dur > 0 and U.clamp(pos / dur, 0, 1) or 0
     cv:rect(0, oy, W, 2, "border")
     if frac > 0 then cv:rect(0, oy, math.floor(W * frac + 0.5), 2, "accent") end
-    cover.draw(cv, 10, oy + 12, 44, cover.track_seed(t), (t.al and t.al ~= "") and t.al or t.ti, "track")
-    cv:text(64, oy + 16, t.ti or "", "small", "text", "left", W - 64 - 138)
-    cv:text(64, oy + 37, subtitle(t), "mini", "dim", "left", W - 64 - 138)
+    cover.draw(cv, 10, oy + 12, 44, cover.track_seed(t), (t.al and t.al ~= "") and t.al or t.ti, t.st and "station" or "track")
+    local star_w = t.st and 40 or 0
+    cv:text(64, oy + 16, t.ti or "", "small", "text", "left", W - 64 - 138 - star_w)
+    cv:text(64, oy + 37, subtitle(t), "mini", "dim", "left", W - 64 - 138 - star_w)
     local qv = A.view().v == "queue"
     local acted = false
+    if t.st and K.star_button(cv, inp, W - 156, oy + 34, favs.has(t.st), { size = 18, radius = 18 }) then
+        acted = true
+        B.toggle_star(t)
+    end
     if K.icon_button(cv, inp, "queue_music", W - 112, oy + 34, { size = 22, active = qv }) then
         acted = true
         if qv then A.back() else A.push({ v = "queue" }) end
@@ -237,9 +264,13 @@ local function compact(ui, w)
         acted = true
         A.send({ op = "next" })
     end
-    if not acted and U.clicked(inp, 0, oy, W - 136, H) then
+    if not acted and U.clicked(inp, 0, oy, W - 136 - star_w, H) then
         local v = A.view()
-        if not (v.v == "track" and A.is_current(v.t)) then A.open_track(t, nil) end
+        if t.st then
+            if v.v ~= "radio" then A.push({ v = "radio" }) end
+        elseif not (v.v == "track" and A.is_current(v.t)) then
+            A.open_track(t, nil)
+        end
     end
     cv:done()
     if st.playing and status == "playing" then ui.wake_in(1000) end
@@ -282,7 +313,7 @@ function B.mini(ui, w, h)
         return
     end
     local cs = math.min(H, 32)
-    cover.draw(cv, 0, (H - cs) * 0.5, cs, cover.track_seed(t), (t.al and t.al ~= "") and t.al or t.ti, "track")
+    cover.draw(cv, 0, (H - cs) * 0.5, cs, cover.track_seed(t), (t.al and t.al ~= "") and t.al or t.ti, t.st and "station" or "track")
     local label = t.ti or ""
     local s = subtitle(t)
     if s ~= "" then label = label .. "  ·  " .. s end

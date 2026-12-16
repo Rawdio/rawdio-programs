@@ -10,6 +10,8 @@ local G = require("lib.groups")
 local K = require("lib.kit")
 local sub = require("lib.subsonic")
 local links = require("lib.links")
+local radio = require("lib.radio")
+local favs = require("lib.radio_favs")
 local bar = require("lib.player_bar")
 local U = require("lib.util")
 
@@ -17,6 +19,8 @@ local views = {
     groups = require("lib.views.groups"),
     connect = require("lib.views.connect"),
     link = require("lib.views.link"),
+    radio = require("lib.views.radio"),
+    radio_list = require("lib.views.radio_list"),
     home = require("lib.views.home"),
     collection = require("lib.views.collection"),
     track = require("lib.views.track"),
@@ -118,6 +122,8 @@ function on_init(ctx)
     app.set_tick_hz(4)
     G.refresh_names()
     local had_login = A.restore_login()
+    radio.restore_home()
+    favs.load()
     if demo then
         demo.install(A)
         return
@@ -143,8 +149,8 @@ function on_init(ctx)
         -- Active groups exist & user has no server: land on Listening Groups Lobby to Join!
         A.reset_nav({ v = "groups" })
     else
-        -- First user, no saved login: go straight to Connect Server.
-        A.reset_nav({ v = "connect" })
+        -- First user, no saved login: internet radio, ready to play.
+        A.open_radio()
     end
 end
 
@@ -154,6 +160,7 @@ end
 
 function on_peer_leave(peer_id)
     G.on_peer_leave(peer_id)
+    favs.on_peer_leave(peer_id)
 end
 
 function on_snapshot(data, rev)
@@ -196,6 +203,9 @@ function on_net(sender_id, msg)
             G.sync_member(sender_id, A.my_gid, A.state, true)
         end
         return
+    elseif op == "rfav" then
+        favs.on_net(sender_id, msg)
+        return
     elseif op == "revoke_src" then
         A.handle_revoke_src(sender_id, msg)
         return
@@ -208,6 +218,7 @@ function on_net(sender_id, msg)
 end
 
 function on_http(req_id, resp)
+    if radio.on_http(req_id, resp) then return end
     if sub.on_http(req_id, resp) then return end
     local handled, cmd, note = links.on_http(req_id, resp)
     if handled then
@@ -216,6 +227,7 @@ function on_http(req_id, resp)
     end
 end
 
+local station_err_seq = -1
 local ended_seq = -1
 local ended_gid = nil
 
@@ -226,6 +238,8 @@ function on_tick(dt)
     end
 
     A.tick_library_retries()
+    radio.pump()
+    favs.tick()
 
     local st = A.state
     if retry_load and st.now then sync_player() end
@@ -247,6 +261,32 @@ function on_tick(dt)
         else
             links.auto_fallback = false
         end
+    end
+    -- a station that does not play: whoever picked it moves on to the next one in that list,
+    -- once; after that a note says so
+    if st.now and st.now.st and ps.status == "error" and station_err_seq ~= st.seq then
+        station_err_seq = st.seq
+        local nxt = nil
+        if A.station_fallback and A.station_list then
+            A.station_fallback = false
+            for i, x in ipairs(A.station_list) do
+                local s = x.st or x
+                if s.id == st.now.st then
+                    local n = A.station_list[i + 1]
+                    nxt = n and (n.st or n) or nil
+                    break
+                end
+            end
+        end
+        if nxt then
+            A.set_note("“" .. (st.now.ti or "") .. "” is off the air · trying “" .. nxt.n .. "”")
+            A.play_station(nxt, "play_url", A.station_list)
+            A.station_fallback = false
+        else
+            A.set_note("This station is off the air right now · try another")
+        end
+    elseif ps.status == "playing" and A.station_fallback then
+        A.station_fallback = false
     end
     -- the group host moves on when the track ends
     if A.is_group_host() and st.now and st.playing and ps.status == "ended" and
@@ -272,7 +312,7 @@ function on_ui(ui, w, h)
     -- remember where this page was scrolled, for Back
     local cur = A.view()
     if cur == v then v.scroll = ui.viewport().scroll_y end
-    if sub.busy() then ui.wake_in(250) end
+    if sub.busy() or radio.busy() then ui.wake_in(250) end
 end
 
 function on_bar(ui, w, h)

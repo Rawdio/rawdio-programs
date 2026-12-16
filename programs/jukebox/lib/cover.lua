@@ -41,6 +41,7 @@ end
 
 -- The seed of a track's thumbnail: its album's cover, or its own.
 function C.track_seed(t)
+    if t.st then return "station:" .. t.st end
     if t.al and t.al ~= "" then return "album:" .. t.al end
     return "track" .. (t.id or t.url or "")
 end
@@ -50,6 +51,14 @@ function C.wash(seed, title)
     local st = C.style(seed, title)
     return U.hsl(st.hue, 0.45, 0.34)
 end
+
+C.RADIO_WAVES = {
+    { "M41 50 C41 45 45 41 50 41 C55 41 59 45 59 50 C59 55 55 59 50 59 C45 59 41 55 41 50 Z" },
+    { "M33 30 C22 41 22 59 33 70", false, nil, 8 },
+    { "M67 30 C78 41 78 59 67 70", false, nil, 8 },
+    { "M19 16 C1 36 1 64 19 84", false, nil, 8 },
+    { "M81 16 C99 36 99 64 81 84", false, nil, 8 },
+}
 
 -- kind: "playlist" | "album" | "track" (picks the glyph)
 function C.draw(cv, x, y, size, seed, title, kind)
@@ -88,6 +97,17 @@ function C.draw(cv, x, y, size, seed, title, kind)
         cv:unclip()
     end
     local g = size * 0.22
+    if kind == "station" and g >= 8 then
+        -- radio waves (cv:path; older apps draw the eq glyph)
+        local gx = math.floor(x + size - g - size * 0.08 + 0.5)
+        local gy = math.floor(y + size - g - size * 0.08 + 0.5)
+        if cv.path then
+            cv:path(C.RADIO_WAVES, gx, gy, g, st.glyph, st.glyph, 0)
+        else
+            cv:icon("graphic_eq", gx, gy, g, st.glyph)
+        end
+        return
+    end
     if g >= 10 then
         local glyph = kind == "album" and "album" or (kind == "track" and "music_note" or "library_music")
         local gx = x + size - g - size * 0.08

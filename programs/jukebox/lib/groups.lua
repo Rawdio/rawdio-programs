@@ -564,7 +564,7 @@ local function queue_chunks(gid, st)
     for i, t in ipairs(st.queue) do
         local compact = {
             s = t.s, id = t.id, url = t.url, h = t.h,
-            ti = t.ti, ar = t.ar, d = t.d, sfx = t.sfx,
+            ti = t.ti, ar = t.ar, d = t.d, sfx = t.sfx, st = t.st,
         }
         local n = #json.encode(compact) + 1
         if #cur > 0 and size + n > G.QUEUE_FRAME_BUDGET then

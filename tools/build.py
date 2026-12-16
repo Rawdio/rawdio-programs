@@ -174,6 +174,7 @@ def main():
             "capabilities": m["capabilities"],
             "domains": m.get("domains", []),
             "allow_user_urls": bool(m.get("allow_user_urls", False)),
+            "any_stream_host": bool(m.get("any_stream_host", False)),
             "max_peers": m["max_peers"],
             "source": f"programs/{slug}",
             "categories": [c["id"] for c in categories if slug in c["programs"]],
