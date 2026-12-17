@@ -559,7 +559,7 @@
       "name": "Nightwick",
       "author": "Rawdio",
       "description": "Hold the light until dawn. Wick, a little candle, walks a dark wood while the night's creatures close in from every side; you only walk, and your weapons strike by themselves. Gather the motes the fallen leave to level up and choose one of three gifts. Survive ten minutes and the dawn burns the night away. Everyone plays their own night; the community's best stay on a shared board.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "capabilities": [
         "audio",
         "storage"
@@ -574,6 +574,12 @@
       ],
       "screenshot": "shots/nightwick.webp",
       "versions": [
+        {
+          "version": "1.0.1",
+          "file": "bundles/nightwick-1.0.1.rprog",
+          "sha256": "0a8bdef13768c2af3cf0fcfeca93224565e375429d04abaf29c83cd73f3f9e47",
+          "size": 34824
+        },
         {
           "version": "1.0.0",
           "file": "bundles/nightwick-1.0.0.rprog",

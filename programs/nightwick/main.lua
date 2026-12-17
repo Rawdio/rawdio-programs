@@ -487,7 +487,7 @@ end
 
 local FOE_BURST = {
     murk = rgb(150, 110, 210), flit = rgb(140, 110, 190), husk = rgb(160, 140, 110),
-    wisp = rgb(130, 250, 230), warden = rgb(200, 140, 255),
+    wisp = rgb(236, 90, 170), warden = rgb(200, 140, 255),
 }
 
 local function kill(e)
@@ -1293,7 +1293,10 @@ local SHADOW = rgb(0, 0, 0, 60)
 local MURK, MURK_HI, MURK_EYE = rgb(88, 60, 136), rgb(118, 88, 170), rgb(255, 226, 120)
 local FLIT, FLIT_WING, FLIT_EYE = rgb(58, 46, 92), rgb(100, 82, 150), rgb(255, 110, 140)
 local HUSK, HUSK_D, HUSK_MOSS, HUSK_EYE = rgb(104, 88, 76), rgb(70, 58, 52), rgb(92, 136, 88), rgb(255, 156, 70)
-local WISP_GLOW, WISP, WISP_CORE = rgb(110, 240, 220, 60), rgb(110, 240, 220), rgb(226, 255, 250)
+-- Wisps and their shots are pink and dark-rimmed: cyan is only for what Wick picks up
+local WISP_RIM, WISP, WISP_TAIL = rgb(58, 16, 50), rgb(214, 74, 160), rgb(150, 40, 120)
+local WISP_EYE, WISP_PUPIL = rgb(255, 236, 120), rgb(40, 6, 30)
+local SHOT_RIM, SHOT_HOT, SHOT_CORE = rgb(255, 64, 136), rgb(255, 64, 136, 120), rgb(46, 6, 30)
 local WARDEN, WARDEN_RIM, CROWN = rgb(48, 28, 70), rgb(150, 92, 206), rgb(196, 130, 255)
 local BURN = rgb(255, 200, 140)
 
@@ -1327,10 +1330,17 @@ local function draw_foe(cv, e)
         cv:rect(x - r * 0.8, y - r * 1.05, r * 1.6, r * 0.45, HUSK_MOSS, r * 0.22)
         cv:rect(x - r * 0.5 + ex, y - r * 0.25 + ey, r, r * 0.22, HUSK_EYE, r * 0.1)
     elseif k == "wisp" then
-        local p = 1 + sin(clock * 6 + e.ph) * 0.15
-        cv:circle(x, y, r * 1.9 * p, WISP_GLOW)
+        -- a flame-shaped ghost: its tail streams away from Wick, one angry eye on him
+        local sway = sin(clock * 7 + e.ph) * 0.35
+        local tx, ty = -e.ux - e.uy * sway, -e.uy + e.ux * sway
+        cv:tri(x - e.uy * r * 0.85, y + e.ux * r * 0.85, x + e.uy * r * 0.85, y - e.ux * r * 0.85,
+            x + tx * r * 2.3, y + ty * r * 2.3, fl and WHITE or WISP_TAIL)
+        cv:circle(x, y, r * 1.12, WISP_RIM)
         cv:circle(x, y, r, fl and WHITE or WISP)
-        cv:circle(x + ex, y + ey, r * 0.45, WISP_CORE)
+        local cx, cy = x + ex * 1.6, y + ey * 1.6
+        cv:circle(cx, cy, r * 0.42, WISP_EYE)
+        cv:circle(cx + e.ux * r * 0.14, cy + e.uy * r * 0.14, r * 0.2, WISP_PUPIL)
+        cv:line(cx - r * 0.5, cy - r * 0.62, cx + r * 0.5, cy - r * 0.3, max(1.5, r * 0.16), WISP_RIM)
     else
         cv:circle(x, y + r * 0.85, r * 0.9, SHADOW)
         local spin = clock * 0.8 + e.ph
@@ -1464,8 +1474,19 @@ local function draw_world(cv)
     -- the Wisps' orbs
     for _, o in ipairs(G.orbs) do
         local x, y = SX0 + o.x * SS, SY0 + o.y * SS
-        cv:circle(x, y, 9 * SS, rgb(110, 240, 220, 70))
-        cv:circle(x, y, 4.5 * SS, rgb(200, 255, 245))
+        -- a spiked dark ball with a hot edge and a trail: it hurts
+        local sp = (o.vx * o.vx + o.vy * o.vy) ^ 0.5 + 0.01
+        local dx, dy = o.vx / sp, o.vy / sp
+        cv:line(x, y, x - dx * 26 * SS, y - dy * 26 * SS, max(2, 7 * SS), SHOT_HOT)
+        local spin = clock * 6
+        for i = 0, 3 do
+            local a = spin + i * pi * 0.5
+            local c, sn = cos(a), sin(a)
+            cv:tri(x + cos(a - 0.5) * 7 * SS, y + sin(a - 0.5) * 7 * SS, x + cos(a + 0.5) * 7 * SS,
+                y + sin(a + 0.5) * 7 * SS, x + c * 14 * SS, y + sn * 14 * SS, SHOT_RIM)
+        end
+        cv:circle(x, y, 9 * SS, SHOT_RIM)
+        cv:circle(x, y, 5.5 * SS, SHOT_CORE)
     end
     -- bolts
     local sc = WEAPONS.sparks.col
