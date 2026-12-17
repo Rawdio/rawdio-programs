@@ -554,6 +554,35 @@
       ]
     },
     {
+      "slug": "nightwick",
+      "id": "app.rawdio.nightwick",
+      "name": "Nightwick",
+      "author": "Rawdio",
+      "description": "Hold the light until dawn. Wick, a little candle, walks a dark wood while the night's creatures close in from every side; you only walk, and your weapons strike by themselves. Gather the motes the fallen leave to level up and choose one of three gifts. Survive ten minutes and the dawn burns the night away. Everyone plays their own night; the community's best stay on a shared board.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio",
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "any_stream_host": false,
+      "max_peers": 64,
+      "source": "programs/nightwick",
+      "categories": [
+        "games"
+      ],
+      "screenshot": "shots/nightwick.webp",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/nightwick-1.0.0.rprog",
+          "sha256": "f4029237e594e3f52d8d1a35e1c5d6090862cb7ab8ea0ccc8fa61a8fc3202917",
+          "size": 34410
+        }
+      ]
+    },
+    {
       "slug": "pixels",
       "id": "app.rawdio.pixels",
       "name": "Pixel Board",
