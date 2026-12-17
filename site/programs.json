@@ -788,6 +788,35 @@
       ]
     },
     {
+      "slug": "rootguard",
+      "id": "app.rawdio.rootguard",
+      "name": "Rootguard",
+      "author": "Rawdio",
+      "description": "Keep the Blight from the Heartseed. The Blight creeps down a winding path, and every one that reaches the Heartseed at its end takes some of its life. Plant guardians on the grass beside the path and grow them as the waves get tougher. The waves never end: how far can you hold? Everyone plays their own game; the community's best stay on a shared board.",
+      "version": "1.0.0",
+      "capabilities": [
+        "audio",
+        "storage"
+      ],
+      "domains": [],
+      "allow_user_urls": false,
+      "any_stream_host": false,
+      "max_peers": 64,
+      "source": "programs/rootguard",
+      "categories": [
+        "games"
+      ],
+      "screenshot": "shots/rootguard.webp",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "file": "bundles/rootguard-1.0.0.rprog",
+          "sha256": "14e09fafa6871ebea8667768060eb839932173f26f6746ff6dda4911a623a378",
+          "size": 30453
+        }
+      ]
+    },
+    {
       "slug": "schedule",
       "id": "app.rawdio.schedule",
       "name": "Find a Time",
