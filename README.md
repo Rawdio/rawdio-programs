@@ -95,6 +95,27 @@ site/programs.json    Catalog the page reads (generated)
 tools/build.py        Packs bundles and writes the catalog
 ```
 
+## Contribute
+
+Anyone can write a program and offer it here. You need the Rawdio desktop app, Python 3 and some Lua.
+
+1. Fork this repository and create a branch.
+2. Start from a program close to your idea: [Quick Poll](programs/poll) and [Shared List](programs/list) are good first reads. `lib/shared.lua` keeps a document in step between everyone who joined, and `lib/kit.lua` draws the usual headers, buttons and rows.
+3. Run it from its folder while you write (see [Develop](#develop)), then follow [Add a program](#add-a-program), or [Publish a change](#publish-a-change) for one that exists.
+4. Open a pull request against `main`. Say what the program does, add a screenshot, and explain each capability and domain it asks for. A check runs `tools/build.py --check` on it.
+
+Once it is merged, your program is on the install page, and any community can add it.
+
+What we look for:
+
+- It works with several people in it, and when someone joins late or leaves.
+- It asks only for the capabilities and domains it needs.
+- It is readable source: no minified or obfuscated Lua.
+- Code, pictures and sounds are yours to share under the [MIT license](LICENSE), with no other company's names, characters or logos.
+- Its `id` in the manifest is your own (for example `io.github.yourname.example`), and `author` is your name or handle.
+
+Found a bug or have an idea, but no code? [Open an issue](https://github.com/Rawdio/rawdio-programs/issues).
+
 ## Develop
 
 Run a program straight from its folder; saving `main.lua` reloads it within half a second:
