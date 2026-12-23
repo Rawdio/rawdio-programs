@@ -92,6 +92,7 @@ site/                 The GitHub Pages site
 site/bundles/         Published .rprog bundles, one per version, never rewritten
 site/shots/<slug>.webp  The program's screenshot on the install page (optional)
 site/programs.json    Catalog the page reads (generated)
+docs/api.md           The functions a program can call, its callbacks and limits
 tools/build.py        Packs bundles and writes the catalog
 ```
 
@@ -100,7 +101,7 @@ tools/build.py        Packs bundles and writes the catalog
 Anyone can write a program and offer it here. You need the Rawdio desktop app, Python 3 and some Lua.
 
 1. Fork this repository and create a branch.
-2. Start from a program close to your idea: [Quick Poll](programs/poll) and [Shared List](programs/list) are good first reads. `lib/shared.lua` keeps a document in step between everyone who joined, and `lib/kit.lua` draws the usual headers, buttons and rows.
+2. Start from a program close to your idea: [Quick Poll](programs/poll) and [Shared List](programs/list) are good first reads. `lib/shared.lua` keeps a document in step between everyone who joined, and `lib/kit.lua` draws the usual headers, buttons and rows. [**Writing a program**](docs/api.md) has a complete small example and every function you can call.
 3. Run it from its folder while you write (see [Develop](#develop)), then follow [Add a program](#add-a-program), or [Publish a change](#publish-a-change) for one that exists.
 4. Open a pull request against `main`. Say what the program does, add a screenshot, and explain each capability and domain it asks for. A check runs `tools/build.py --check` on it.
 
